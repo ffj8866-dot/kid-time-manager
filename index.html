@@ -1,0 +1,4738 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="时光小管家" />
+  <meta name="theme-color" content="#fdfaf5" />
+  <title>时光小管家 · 儿童时间管理与提效助手</title>
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-180.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <style>
+:root {
+  --bg-page: #fdfaf5;
+  --bg-card: #ffffff;
+  --bg-soft: #f6f1e7;
+  --bg-accent-soft: #eef7ff;
+  --text-main: #232933;
+  --text-sub: #647080;
+  --text-muted: #94a0b0;
+  --border: #ebe4d8;
+  --border-strong: #dcd2c1;
+
+  --primary: #4f7cff;
+  --primary-hover: #3b68eb;
+  --primary-soft: #edf2ff;
+  --success: #22b573;
+  --success-soft: #e6f8ef;
+  --warning: #f59e0b;
+  --warning-soft: #fff5e0;
+  --danger: #f06565;
+  --danger-soft: #ffeded;
+  --purple: #8b5cf6;
+  --purple-soft: #f3eeff;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --shadow-sm: 0 2px 8px rgba(45, 38, 28, 0.05);
+  --shadow-md: 0 8px 24px rgba(45, 38, 28, 0.08);
+  --shadow-lg: 0 16px 40px rgba(45, 38, 28, 0.12);
+
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "SF Pro Rounded", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  min-height: 100%;
+  background: var(--bg-page);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  font-size: 15px;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* App Shell (iPadOS safe-area aware) */
+.app-shell {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: max(16px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(80px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+}
+
+.ipad-install-banner {
+  background: linear-gradient(135deg, #fff6e5 0%, #eef4ff 100%);
+  border: 1.5px solid #d7e2ff;
+  border-radius: var(--radius-md);
+  padding: 11px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.pwa-status-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.pwa-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--text-sub);
+  border: 1px solid var(--border);
+}
+
+.pwa-pill.ok {
+  background: var(--success-soft);
+  color: #147a4c;
+  border-color: #b4e8cd;
+}
+
+/* Top Header */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 20px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
+}
+
+.brand-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #ffbe55 0%, #ff7a59 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  box-shadow: 0 4px 12px rgba(255, 138, 89, 0.3);
+}
+
+.brand-title {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-sub {
+  font-size: 12px;
+  color: var(--text-sub);
+}
+
+.date-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-soft);
+  padding: 5px 8px;
+  border-radius: 999px;
+}
+
+.date-nav button {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  font-weight: 700;
+}
+
+.date-nav button:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.date-label {
+  font-weight: 700;
+  font-size: 14px;
+  padding: 0 6px;
+  min-width: 142px;
+  text-align: center;
+}
+
+.day-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-left: 4px;
+}
+.day-badge.weekday { background: #e8f1ff; color: #3162d6; }
+.day-badge.weekend { background: #fff0db; color: #d97706; }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.stat-pill.streak {
+  background: #fff3e6;
+  color: #d95d16;
+  border-color: #ffd9b8;
+}
+
+.stat-pill.bank {
+  background: #e6f8ef;
+  color: #158653;
+  border-color: #b7ebd1;
+  cursor: pointer;
+}
+.stat-pill.bank:hover {
+  background: #d5f4e4;
+}
+
+.mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-card);
+}
+
+.mode-btn.parent-active {
+  background: #232933;
+  color: #ffffff;
+  border-color: #232933;
+}
+
+.pending-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* Main Navigation Tabs */
+.nav-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 16px;
+  scrollbar-width: none;
+}
+.nav-tabs::-webkit-scrollbar { display: none; }
+
+.nav-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text-sub);
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+
+.nav-tab:hover {
+  color: var(--text-main);
+  border-color: var(--border-strong);
+}
+
+.nav-tab.active {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+  box-shadow: 0 4px 14px rgba(79, 124, 255, 0.28);
+}
+
+/* Focus Active Banner */
+.focus-banner {
+  background: linear-gradient(135deg, #253047 0%, #344466 100%);
+  color: #ffffff;
+  border-radius: var(--radius-lg);
+  padding: 18px 22px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.focus-banner.warn {
+  background: linear-gradient(135deg, #9a5b13 0%, #c97a16 100%);
+}
+
+.focus-banner.over {
+  background: linear-gradient(135deg, #b0463c 0%, #d45b4f 100%);
+}
+
+.focus-banner.free-time {
+  background: linear-gradient(135deg, #167c52 0%, #22b573 100%);
+}
+
+.focus-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.focus-emoji {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+}
+
+.focus-clock {
+  font-family: var(--font-mono);
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+
+.focus-budget-bar {
+  width: 240px;
+  max-width: 100%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.focus-budget-fill {
+  height: 100%;
+  background: #5ef2a8;
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+.focus-banner.warn .focus-budget-fill { background: #ffe066; }
+.focus-banner.over .focus-budget-fill { background: #ffd2cc; }
+
+.focus-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Smart Shift Suggestion Banner */
+.shift-banner {
+  background: #eef5ff;
+  border: 1.5px solid #bfd7ff;
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 12.5px;
+  border-radius: 10px;
+}
+
+.btn-lg {
+  padding: 12px 20px;
+  font-size: 15px;
+  border-radius: 14px;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #ffffff;
+}
+.btn-primary:hover { background: var(--primary-hover); }
+
+.btn-success {
+  background: var(--success);
+  color: #ffffff;
+}
+.btn-success:hover { background: #1a9e62; }
+
+.btn-warning {
+  background: var(--warning);
+  color: #ffffff;
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.btn-soft {
+  background: var(--bg-soft);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+}
+.btn-soft:hover { background: #ede5d8; }
+
+.btn-ghost-white {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.btn-ghost-white:hover { background: rgba(255, 255, 255, 0.28); }
+
+.btn-white {
+  background: #ffffff;
+  color: var(--text-main);
+}
+
+/* Cards & Grid */
+.today-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(340px, 0.95fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.card-title {
+  font-size: 16.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-sub {
+  font-size: 12.5px;
+  color: var(--text-sub);
+}
+
+/* Summary Strip */
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.metric-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 13px 15px;
+  box-shadow: var(--shadow-sm);
+}
+
+.metric-label {
+  font-size: 12px;
+  color: var(--text-sub);
+  font-weight: 600;
+}
+
+.metric-value {
+  font-size: 22px;
+  font-weight: 800;
+  margin-top: 2px;
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.metric-unit {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+
+.progress-track {
+  height: 8px;
+  background: var(--bg-soft);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4f7cff, #22b573);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+/* Task Cards */
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.task-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-left-width: 6px;
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.task-card:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.task-card.running {
+  background: #f7faff;
+  border-color: var(--primary);
+  box-shadow: 0 6px 20px rgba(79, 124, 255, 0.15);
+}
+
+.task-card.pending_review {
+  background: #fffcf2;
+  border-color: #f6c963;
+}
+
+.task-card.approved {
+  background: #f5fcf8;
+  border-color: #a8e4c5;
+}
+
+.task-card.rework {
+  background: #fff7f7;
+  border-color: #f5a6a6;
+}
+
+.task-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.task-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+  flex: 1;
+}
+
+.task-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.task-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.task-name {
+  font-size: 15.5px;
+  font-weight: 800;
+}
+
+.task-target-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--text-sub);
+}
+
+.status-tag {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.status-tag.running { background: #dbe8ff; color: #2457d6; }
+.status-tag.paused { background: #eef1f5; color: #526072; }
+.status-tag.pending_review { background: #ffefc2; color: #b46908; }
+.status-tag.approved { background: #d6f5e5; color: #137c4c; }
+.status-tag.rework { background: #ffe0e0; color: #c73434; }
+
+.task-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 5px;
+  font-size: 12.5px;
+  color: var(--text-sub);
+}
+
+.mono-time {
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.time-good { color: var(--success); font-weight: 700; }
+.time-warn { color: var(--warning); font-weight: 700; }
+.time-over { color: var(--danger); font-weight: 700; }
+
+.task-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+/* Progress Counter (IXL 2个, RAZ 2个, 拉伸 100下) */
+.step-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--border);
+}
+
+.step-dot {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--bg-soft);
+  color: var(--text-sub);
+  border: 1px solid var(--border);
+}
+
+.step-dot.done {
+  background: var(--success-soft);
+  color: #15804d;
+  border-color: #9de2be;
+}
+
+.rework-note {
+  margin-top: 8px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: #ffecec;
+  color: #b83232;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* Homework Notes & Subtasks */
+.homework-box {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: #faf7f0;
+  border: 1px solid #ede5d6;
+}
+
+.subtask-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 13px;
+}
+
+.subtask-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.subtask-left.checked span {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.subtask-add-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.input-sm {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  font-size: 13px;
+}
+
+.input-field {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border-strong);
+  background: #ffffff;
+  font-size: 14px;
+}
+.input-field:focus, .input-sm:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79, 124, 255, 0.14);
+}
+
+/* Exact Timeline Component */
+.timeline-wrap {
+  position: relative;
+  background: #fcfaf6;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow-y: auto;
+  max-height: 760px;
+}
+
+.timeline-canvas {
+  position: relative;
+  margin-left: 56px;
+  border-left: 1px solid var(--border);
+}
+
+.timeline-hour-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed #e6ded0;
+  pointer-events: none;
+}
+
+.timeline-hour-label {
+  position: absolute;
+  left: -52px;
+  top: -9px;
+  width: 44px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.timeline-half-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dotted #f1ebe0;
+  pointer-events: none;
+}
+
+.timeline-now-line {
+  position: absolute;
+  left: -5px;
+  right: 0;
+  height: 2px;
+  background: var(--danger);
+  z-index: 15;
+  pointer-events: none;
+}
+.timeline-now-line::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+.tl-block {
+  position: absolute;
+  left: 8px;
+  right: 10px;
+  border-radius: 12px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+  overflow: hidden;
+  border: 1.5px solid transparent;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.tl-block.dual-track {
+  right: 36%;
+}
+
+.tl-block.fixed {
+  background: repeating-linear-gradient(
+    -45deg,
+    #f3efe7,
+    #f3efe7 8px,
+    #ece6db 8px,
+    #ece6db 16px
+  );
+  border-color: #d6cbb9;
+  color: #5b5347;
+  z-index: 4;
+}
+
+.tl-block.play-block {
+  background: #e9fbf2;
+  border-color: #8ee0b5;
+  color: #146c43;
+}
+
+.tl-block.actual-track {
+  left: 66%;
+  right: 8px;
+  background: rgba(79, 124, 255, 0.14);
+  border: 1.5px solid #4f7cff;
+  color: #2149b5;
+  z-index: 6;
+  padding: 3px 7px;
+  font-size: 11px;
+}
+
+.tl-block.actual-track.over {
+  background: rgba(240, 101, 101, 0.14);
+  border-color: #f06565;
+  color: #b52b2b;
+}
+
+.tl-block.actual-track.saved {
+  background: rgba(34, 181, 115, 0.15);
+  border-color: #22b573;
+  color: #137548;
+}
+
+.tl-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.tl-block-time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.tl-block-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.tl-mini-btn {
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--text-main);
+}
+.tl-mini-btn:hover { background: #ffffff; }
+
+/* Weekend Dual-Day Planner */
+.weekend-grid {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.pool-item {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--primary);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 9px;
+}
+
+.pool-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 13.5px;
+}
+
+.pool-item-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+/* Free Time Bank */
+.bank-hero {
+  background: linear-gradient(135deg, #1b9c65 0%, #2ec483 100%);
+  color: #ffffff;
+  border-radius: var(--radius-lg);
+  padding: 24px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  box-shadow: 0 10px 28px rgba(27, 156, 101, 0.25);
+}
+
+.bank-balance {
+  font-size: 46px;
+  font-weight: 900;
+  font-family: var(--font-mono);
+  line-height: 1.05;
+}
+
+.bank-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 18px;
+}
+
+.reward-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 12px;
+}
+
+.reward-card {
+  background: #faf7f0;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ledger-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.ledger-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #faf8f4;
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+
+/* Analytics */
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.bar-row {
+  margin-bottom: 12px;
+}
+
+.bar-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.bar-bg {
+  height: 12px;
+  background: var(--bg-soft);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+
+.bar-fg {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.chart-columns {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  height: 175px;
+  padding-top: 22px;
+}
+
+.chart-col-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.chart-col {
+  width: 100%;
+  max-width: 40px;
+  border-radius: 8px 8px 4px 4px;
+  background: linear-gradient(180deg, #5e89ff 0%, #3d6be8 100%);
+  position: relative;
+  min-height: 4px;
+  transition: height 0.35s ease;
+}
+
+.chart-col-val {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-sub);
+  white-space: nowrap;
+}
+
+.chart-col-label {
+  font-size: 11.5px;
+  color: var(--text-sub);
+  font-weight: 600;
+}
+
+/* Parent Console */
+.parent-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.review-card {
+  background: #fffdf5;
+  border: 1.5px solid #f4cc6c;
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.template-row {
+  display: grid;
+  grid-template-columns: 36px 1.2fr 1fr 78px 66px 40px;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 26, 36, 0.48);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.modal-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  width: 100%;
+  max-width: 460px;
+  box-shadow: var(--shadow-lg);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-title {
+  font-size: 18px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.form-group {
+  margin-bottom: 13px;
+}
+
+.form-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 5px;
+  color: var(--text-sub);
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+/* PIN Keypad */
+.pin-dots {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.pin-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  background: transparent;
+}
+.pin-dot.filled {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.pin-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  max-width: 240px;
+  margin: 0 auto;
+}
+
+.pin-key {
+  height: 50px;
+  border-radius: 14px;
+  background: var(--bg-soft);
+  font-size: 20px;
+  font-weight: 800;
+}
+.pin-key:hover { background: #e9e0d0; }
+
+/* Toast & Confetti */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  background: #232933;
+  color: #ffffff;
+  padding: 11px 18px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: var(--shadow-md);
+  animation: toastIn 0.2s ease;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.confetti-piece {
+  position: fixed;
+  top: -12px;
+  width: 10px;
+  height: 14px;
+  border-radius: 3px;
+  z-index: 300;
+  pointer-events: none;
+  animation: confettiFall 1.4s ease-out forwards;
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(90vh) rotate(540deg); opacity: 0; }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 28px 16px;
+  color: var(--text-muted);
+  font-size: 13.5px;
+}
+
+.pill-tabs {
+  display: inline-flex;
+  background: var(--bg-soft);
+  padding: 3px;
+  border-radius: 11px;
+  gap: 3px;
+}
+
+.pill-tab {
+  padding: 5px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+
+.pill-tab.active {
+  background: #ffffff;
+  color: var(--text-main);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Responsive (iPad & Mobile) */
+@media (max-width: 1080px) {
+  .weekend-grid {
+    grid-template-columns: 1fr;
+  }
+  .today-grid {
+    grid-template-columns: 1fr;
+  }
+  .parent-grid, .analytics-grid, .bank-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .app-shell { padding: 10px 10px 72px; }
+  .summary-strip { grid-template-columns: repeat(2, 1fr); }
+  .top-bar { padding: 12px 14px; }
+  .focus-clock { font-size: 28px; }
+  .template-row { grid-template-columns: 30px 1fr 74px 62px 34px; }
+  .template-row .hide-sm { display: none; }
+}
+
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="toast-container" class="toast-container"></div>
+  <script>
+// ============================================================
+// data.js — 数据模型、默认 8 大任务模板、日期工具与本地持久化
+// ============================================================
+
+const STORAGE_KEY = 'kid_time_manager_v1';
+
+const SUBJECT_PALETTE = {
+  stretch: { color: '#ff8a5b', bg: '#fff1eb' },
+  ixl:     { color: '#4f7cff', bg: '#edf2ff' },
+  raz:     { color: '#22b573', bg: '#e8f9f0' },
+  duo:     { color: '#58cc02', bg: '#effce6' },
+  writing: { color: '#f59e0b', bg: '#fff6e3' },
+  math:    { color: '#6366f1', bg: '#eef0ff' },
+  chinese: { color: '#ec4899', bg: '#fdf0f6' },
+  english: { color: '#06b6d4', bg: '#e8fafd' },
+  custom:  { color: '#8b5cf6', bg: '#f3eeff' }
+};
+
+function createDefaultTemplates() {
+  return {
+    weekday: [
+      {
+        id: 'tpl_stretch', key: 'stretch', name: '锻炼拉伸', emoji: '🏃',
+        category: 'habit', targetCount: 100, targetUnit: '下', stepIncrements: [20, 50],
+        budgetMinutes: 15, defaultStart: '16:30', allowSubtasks: false, enabled: true,
+        color: SUBJECT_PALETTE.stretch.color, bg: SUBJECT_PALETTE.stretch.bg
+      },
+      {
+        id: 'tpl_math', key: 'math', name: '学校作业 · 数学', emoji: '🔢',
+        category: 'school', targetCount: 1, targetUnit: '项', stepIncrements: [],
+        budgetMinutes: 30, defaultStart: '17:00', allowSubtasks: true, enabled: true,
+        color: SUBJECT_PALETTE.math.color, bg: SUBJECT_PALETTE.math.bg
+      },
+      {
+        id: 'tpl_chinese', key: 'chinese', name: '学校作业 · 语文', emoji: '📝',
+        category: 'school', targetCount: 1, targetUnit: '项', stepIncrements: [],
+        budgetMinutes: 30, defaultStart: '17:35', allowSubtasks: true, enabled: true,
+        color: SUBJECT_PALETTE.chinese.color, bg: SUBJECT_PALETTE.chinese.bg
+      },
+      {
+        id: 'tpl_english', key: 'english', name: '学校作业 · 英语', emoji: '🔤',
+        category: 'school', targetCount: 1, targetUnit: '项', stepIncrements: [],
+        budgetMinutes: 20, defaultStart: '19:00', allowSubtasks: true, enabled: true,
+        color: SUBJECT_PALETTE.english.color, bg: SUBJECT_PALETTE.english.bg
+      },
+      {
+        id: 'tpl_ixl', key: 'ixl', name: 'IXL 练习', emoji: '📐',
+        category: 'habit', targetCount: 2, targetUnit: '个', stepIncrements: [1],
+        budgetMinutes: 25, defaultStart: '19:25', allowSubtasks: false, enabled: true,
+        color: SUBJECT_PALETTE.ixl.color, bg: SUBJECT_PALETTE.ixl.bg
+      },
+      {
+        id: 'tpl_raz', key: 'raz', name: 'RAZ 英文阅读', emoji: '📖',
+        category: 'habit', targetCount: 2, targetUnit: '本', stepIncrements: [1],
+        budgetMinutes: 20, defaultStart: '19:55', allowSubtasks: false, enabled: true,
+        color: SUBJECT_PALETTE.raz.color, bg: SUBJECT_PALETTE.raz.bg
+      },
+      {
+        id: 'tpl_duo', key: 'duo', name: '多邻国语言打卡', emoji: '🦉',
+        category: 'habit', targetCount: 1, targetUnit: '天', stepIncrements: [1],
+        budgetMinutes: 15, defaultStart: '20:20', allowSubtasks: false, enabled: true,
+        isStreakAnchor: true,
+        color: SUBJECT_PALETTE.duo.color, bg: SUBJECT_PALETTE.duo.bg
+      },
+      {
+        id: 'tpl_writing', key: 'writing', name: '右手练字帖', emoji: '✍️',
+        category: 'habit', targetCount: 1, targetUnit: '页', stepIncrements: [1],
+        budgetMinutes: 15, defaultStart: '20:40', allowSubtasks: false, enabled: true,
+        color: SUBJECT_PALETTE.writing.color, bg: SUBJECT_PALETTE.writing.bg
+      }
+    ],
+    weekend: [
+      {
+        id: 'tpl_w_stretch', key: 'stretch', name: '锻炼拉伸', emoji: '🏃',
+        category: 'habit', targetCount: 100, targetUnit: '下', stepIncrements: [20, 50],
+        budgetMinutes: 15, defaultStart: '08:30', allowSubtasks: false, enabled: true,
+        color: SUBJECT_PALETTE.stretch.color, bg: SUBJECT_PALETTE.stretch.bg
+      },
+      {
+        id: 'tpl_w_duo', key: 'duo', name: '多邻国语言打卡', emoji: '🦉',
+        category: 'habit', targetCount: 1, targetUnit: '天', stepIncrements: [1],
+        budgetMinutes: 15, defaultStart: '08:50', allowSubtasks: false, enabled: true,
+        isStreakAnchor: true,
+        color: SUBJECT_PALETTE.duo.color, bg: SUBJECT_PALETTE.duo.bg
+      },
+      {
+        id: 'tpl_w_math', key: 'math', name: '学校作业 · 数学', emoji: '🔢',
+        category: 'school', targetCount: 1, targetUnit: '项', stepIncrements: [],
+        budgetMinutes: 40, defaultStart: '09:10', allowSubtasks: true, enabled: true,
+        color: SUBJECT_PALETTE.math.color, bg: SUBJECT_PALETTE.math.bg
+      },
+      {
+        id: 'tpl_w_chinese', key: 'chinese', name: '学校作业 · 语文', emoji: '📝',
+        category: 'school', targetCount: 1, targetUnit: '项', stepIncrements: [],
+        budgetMinutes: 40, defaultStart: '09:55', allowSubtasks: true, enabled: true,
+        color: SUBJECT_PALETTE.chinese.color, bg: SUBJECT_PALETTE.chinese.bg
+      },
+      {
+        id: 'tpl_w_english', key: 'english', name: '学校作业 · 英语', emoji: '🔤',
+        category: 'school', targetCount: 1, targetUnit: '项', stepIncrements: [],
+        budgetMinutes: 25, defaultStart: '14:30', allowSubtasks: true, enabled: true,
+        color: SUBJECT_PALETTE.english.color, bg: SUBJECT_PALETTE.english.bg
+      },
+      {
+        id: 'tpl_w_ixl', key: 'ixl', name: 'IXL 练习', emoji: '📐',
+        category: 'habit', targetCount: 2, targetUnit: '个', stepIncrements: [1],
+        budgetMinutes: 25, defaultStart: '15:00', allowSubtasks: false, enabled: true,
+        color: SUBJECT_PALETTE.ixl.color, bg: SUBJECT_PALETTE.ixl.bg
+      },
+      {
+        id: 'tpl_w_raz', key: 'raz', name: 'RAZ 英文阅读', emoji: '📖',
+        category: 'habit', targetCount: 2, targetUnit: '本', stepIncrements: [1],
+        budgetMinutes: 20, defaultStart: '15:30', allowSubtasks: false, enabled: true,
+        color: SUBJECT_PALETTE.raz.color, bg: SUBJECT_PALETTE.raz.bg
+      },
+      {
+        id: 'tpl_w_writing', key: 'writing', name: '右手练字帖', emoji: '✍️',
+        category: 'habit', targetCount: 1, targetUnit: '页', stepIncrements: [1],
+        budgetMinutes: 20, defaultStart: '16:00', allowSubtasks: false, enabled: true,
+        color: SUBJECT_PALETTE.writing.color, bg: SUBJECT_PALETTE.writing.bg
+      }
+    ]
+  };
+}
+
+function createDefaultFixedTemplates() {
+  return {
+    weekday: [
+      { id: 'fx_wd_dinner', title: '晚餐与休息', emoji: '🍽️', start: '18:10', end: '18:55', type: 'fixed' }
+    ],
+    saturday: [
+      { id: 'fx_sat_lunch', title: '午餐与午休', emoji: '🍱', start: '12:00', end: '14:00', type: 'fixed' },
+      { id: 'fx_sat_play', title: '户外运动 / 自由玩耍', emoji: '⚽', start: '16:30', end: '18:00', type: 'play' },
+      { id: 'fx_sat_dinner', title: '晚餐时光', emoji: '🍽️', start: '18:00', end: '19:00', type: 'fixed' }
+    ],
+    sunday: [
+      { id: 'fx_sun_lunch', title: '午餐与午休', emoji: '🍱', start: '12:00', end: '14:00', type: 'fixed' },
+      { id: 'fx_sun_play', title: '亲子户外 / 自由玩耍', emoji: '🚲', start: '16:30', end: '18:00', type: 'play' },
+      { id: 'fx_sun_dinner', title: '晚餐与书包整理', emoji: '🎒', start: '18:00', end: '19:00', type: 'fixed' }
+    ]
+  };
+}
+
+function createDefaultRewards() {
+  return [
+    { id: 'rw_1', emoji: '📺', name: '看一集喜欢的动画/纪录片', costMinutes: 25 },
+    { id: 'rw_2', emoji: '🎮', name: '益智游戏 / Switch 时间', costMinutes: 30 },
+    { id: 'rw_3', emoji: '🧱', name: '专属乐高 / 手工畅玩', costMinutes: 40 },
+    { id: 'rw_4', emoji: '🍦', name: '周末甜品 / 小奖励兑换券', costMinutes: 60 }
+  ];
+}
+
+function createDefaultState() {
+  return {
+    version: 1,
+    settings: {
+      childName: '宝贝',
+      parentPin: '1234',
+      lockType: 'pin', // 'pin' | 'math'
+      dailyFreeLimitWeekday: 40,
+      dailyFreeLimitWeekend: 120,
+      weekdayStartHour: 15,
+      weekdayEndHour: 22,
+      weekendStartHour: 8,
+      weekendEndHour: 21
+    },
+    templates: createDefaultTemplates(),
+    fixedTemplates: createDefaultFixedTemplates(),
+    rewards: createDefaultRewards(),
+    days: {}, // { 'YYYY-MM-DD': DayRecord }
+    bank: {
+      balanceMinutes: 0,
+      ledger: [] // { id, date, ts, delta, reason, type: 'earn'|'spend'|'redeem'|'adjust' }
+    },
+    activeTimer: null, // { dateStr, taskId, startedAt }
+    activeFreeTimer: null // { dateStr, startedAt, plannedMinutes, elapsedSecondsBefore }
+  };
+}
+
+// Date Utilities (local timezone safe)
+function formatDateStr(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function parseDateStr(str) {
+  const [y, m, d] = str.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function addDays(dateStr, delta) {
+  const dt = parseDateStr(dateStr);
+  dt.setDate(dt.getDate() + delta);
+  return formatDateStr(dt);
+}
+
+function getTodayStr() {
+  return formatDateStr(new Date());
+}
+
+function getWeekdayIndex(dateStr) {
+  return parseDateStr(dateStr).getDay(); // 0=Sun, 6=Sat
+}
+
+function isWeekend(dateStr) {
+  const day = getWeekdayIndex(dateStr);
+  return day === 0 || day === 6;
+}
+
+function getChineseWeekday(dateStr) {
+  const names = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  return names[getWeekdayIndex(dateStr)];
+}
+
+function getWeekendPair(anchorDateStr) {
+  // Returns { sat: 'YYYY-MM-DD', sun: 'YYYY-MM-DD' } for the upcoming or current weekend
+  const d = parseDateStr(anchorDateStr);
+  const dow = d.getDay();
+  let satOffset = 0;
+  if (dow === 6) satOffset = 0;
+  else if (dow === 0) satOffset = -1;
+  else satOffset = 6 - dow;
+  const sat = addDays(anchorDateStr, satOffset);
+  const sun = addDays(sat, 1);
+  return { sat, sun };
+}
+
+// Time string <-> minutes from midnight
+function timeToMin(hhmm) {
+  if (!hhmm || typeof hhmm !== 'string') return 0;
+  const [h, m] = hhmm.split(':').map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
+
+function minToTime(totalMin) {
+  const clamped = Math.max(0, Math.min(23 * 60 + 59, Math.round(totalMin)));
+  const h = Math.floor(clamped / 60);
+  const m = clamped % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+function formatClock(totalSeconds) {
+  const s = Math.max(0, Math.floor(totalSeconds));
+  const hrs = Math.floor(s / 3600);
+  const mins = Math.floor((s % 3600) / 60);
+  const secs = s % 60;
+  if (hrs > 0) {
+    return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function formatMinsText(seconds) {
+  const mins = Math.round(seconds / 60);
+  if (seconds > 0 && mins === 0) return '<1 分钟';
+  return `${mins} 分钟`;
+}
+
+function uid(prefix = 'id') {
+  return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+}
+
+// Persistence
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createDefaultState();
+    const parsed = JSON.parse(raw);
+    const def = createDefaultState();
+    return {
+      ...def,
+      ...parsed,
+      settings: { ...def.settings, ...(parsed.settings || {}) },
+      templates: parsed.templates || def.templates,
+      fixedTemplates: parsed.fixedTemplates || def.fixedTemplates,
+      rewards: parsed.rewards || def.rewards,
+      bank: { ...def.bank, ...(parsed.bank || {}) },
+      days: parsed.days || {}
+    };
+  } catch (e) {
+    console.error('Failed to load state:', e);
+    return createDefaultState();
+  }
+}
+
+function saveState(state) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (typeof idbMirrorState === 'function') {
+      idbMirrorState(state);
+    }
+  } catch (e) {
+    console.error('Failed to save state:', e);
+  }
+}
+
+
+// ============================================================
+// engine.js — 计时器、待验收闭环、精确时间轴排程、一键顺延与复盘引擎
+// ============================================================
+
+function ensureDayRecord(state, dateStr) {
+  if (state.days[dateStr]) return state.days[dateStr];
+
+  const dow = getWeekdayIndex(dateStr);
+  const weekend = dow === 0 || dow === 6;
+  const tplList = weekend ? state.templates.weekend : state.templates.weekday;
+  const fixedKey = dow === 6 ? 'saturday' : dow === 0 ? 'sunday' : 'weekday';
+  const fixedList = state.fixedTemplates[fixedKey] || [];
+
+  const tasks = tplList
+    .filter(t => t.enabled !== false)
+    .map(t => ({
+      id: uid('tsk'),
+      templateId: t.id,
+      key: t.key,
+      name: t.name,
+      emoji: t.emoji,
+      category: t.category || 'habit',
+      targetCount: t.targetCount || 1,
+      targetUnit: t.targetUnit || '项',
+      stepIncrements: Array.isArray(t.stepIncrements) ? [...t.stepIncrements] : [],
+      progressCount: 0,
+      budgetMinutes: t.budgetMinutes || 20,
+      elapsedSeconds: 0,
+      status: 'todo', // 'todo' | 'running' | 'paused' | 'pending_review' | 'approved' | 'rework'
+      allowSubtasks: !!t.allowSubtasks,
+      note: '',
+      subtasks: [],
+      isStreakAnchor: !!t.isStreakAnchor,
+      color: t.color || SUBJECT_PALETTE.custom.color,
+      bg: t.bg || SUBJECT_PALETTE.custom.bg,
+      scheduledStart: t.defaultStart || null, // 'HH:MM' or null
+      actualStartMin: null,
+      actualEndMin: null,
+      sessions: [], // [{ startMin, endMin, seconds }]
+      reworkCount: 0,
+      reworkNote: '',
+      creditedMinutes: 0,
+      approvedAt: null
+    }));
+
+  const fixedBlocks = fixedList.map(f => ({
+    id: uid('fx'),
+    templateId: f.id,
+    title: f.title,
+    emoji: f.emoji || '📌',
+    start: f.start,
+    end: f.end,
+    type: f.type || 'fixed' // 'fixed' | 'play'
+  }));
+
+  state.days[dateStr] = {
+    dateStr,
+    isWeekend: weekend,
+    tasks,
+    fixedBlocks,
+    freeTimeSpentSeconds: 0
+  };
+  return state.days[dateStr];
+}
+
+// Live Timer Helpers
+function getTaskLiveSeconds(state, dateStr, task) {
+  let sec = task.elapsedSeconds || 0;
+  if (
+    state.activeTimer &&
+    state.activeTimer.dateStr === dateStr &&
+    state.activeTimer.taskId === task.id
+  ) {
+    const delta = Math.max(0, Math.floor((Date.now() - state.activeTimer.startedAt) / 1000));
+    sec += delta;
+  }
+  return sec;
+}
+
+function getNowMinutes() {
+  const now = new Date();
+  return now.getHours() * 60 + now.getMinutes();
+}
+
+function pauseAnyActiveTimer(state) {
+  if (!state.activeTimer) return null;
+  const { dateStr, taskId, startedAt } = state.activeTimer;
+  const day = state.days[dateStr];
+  const task = day && day.tasks.find(t => t.id === taskId);
+  if (task) {
+    const deltaSec = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+    task.elapsedSeconds = (task.elapsedSeconds || 0) + deltaSec;
+    const endMin = getNowMinutes();
+    const startDt = new Date(startedAt);
+    const startMin = startDt.getHours() * 60 + startDt.getMinutes();
+    if (deltaSec >= 5) {
+      task.sessions = task.sessions || [];
+      task.sessions.push({ startMin, endMin: Math.max(endMin, startMin + 1), seconds: deltaSec });
+    }
+    task.actualEndMin = Math.max(endMin, (task.actualStartMin || startMin) + 1);
+    if (task.status === 'running') {
+      task.status = 'paused';
+    }
+  }
+  state.activeTimer = null;
+  return task;
+}
+
+function startTaskTimer(state, dateStr, taskId) {
+  // Also pause free time timer if child jumps back to studying
+  if (state.activeFreeTimer) {
+    stopFreeTimeTimer(state);
+  }
+  pauseAnyActiveTimer(state);
+  const day = ensureDayRecord(state, dateStr);
+  const task = day.tasks.find(t => t.id === taskId);
+  if (!task || task.status === 'approved') return null;
+
+  const nowMin = getNowMinutes();
+  if (task.actualStartMin == null) {
+    task.actualStartMin = nowMin;
+  }
+  task.status = 'running';
+  state.activeTimer = {
+    dateStr,
+    taskId,
+    startedAt: Date.now()
+  };
+  saveState(state);
+  return task;
+}
+
+function pauseTaskTimer(state, dateStr, taskId) {
+  if (
+    state.activeTimer &&
+    state.activeTimer.dateStr === dateStr &&
+    state.activeTimer.taskId === taskId
+  ) {
+    pauseAnyActiveTimer(state);
+    saveState(state);
+  }
+}
+
+function finishTaskForReview(state, dateStr, taskId) {
+  const day = ensureDayRecord(state, dateStr);
+  const task = day.tasks.find(t => t.id === taskId);
+  if (!task) return { task: null, shiftSuggestion: null };
+
+  if (
+    state.activeTimer &&
+    state.activeTimer.dateStr === dateStr &&
+    state.activeTimer.taskId === taskId
+  ) {
+    pauseAnyActiveTimer(state);
+  }
+
+  const nowMin = getNowMinutes();
+  if (task.actualStartMin == null && task.elapsedSeconds > 0) {
+    task.actualStartMin = Math.max(0, nowMin - Math.ceil(task.elapsedSeconds / 60));
+  }
+  if (task.elapsedSeconds > 0) {
+    task.actualEndMin = nowMin;
+  }
+  // Auto-fill target progress if child forgot to tap the dots
+  if (task.targetCount > 0 && task.progressCount < task.targetCount) {
+    task.progressCount = task.targetCount;
+  }
+
+  task.status = 'pending_review';
+  saveState(state);
+
+  // Check if timeline shift suggestion should pop up (when scheduled and today)
+  let shiftSuggestion = null;
+  if (dateStr === getTodayStr() && task.scheduledStart) {
+    const plannedEnd = timeToMin(task.scheduledStart) + task.budgetMinutes;
+    const diff = nowMin - plannedEnd; // negative = early, positive = late
+    const hasLater = day.tasks.some(
+      t =>
+        t.id !== task.id &&
+        t.scheduledStart &&
+        t.status !== 'approved' &&
+        t.status !== 'pending_review' &&
+        timeToMin(t.scheduledStart) >= timeToMin(task.scheduledStart)
+    );
+    if (hasLater && Math.abs(diff) >= 3 && Math.abs(diff) <= 180) {
+      shiftSuggestion = {
+        dateStr,
+        fromTaskId: task.id,
+        fromTaskName: task.name,
+        diffMinutes: diff,
+        anchorMin: nowMin
+      };
+    }
+  }
+  return { task, shiftSuggestion };
+}
+
+function calculatePotentialSavedMinutes(task) {
+  if (!task || !task.elapsedSeconds || task.elapsedSeconds <= 0) return 0;
+  const usedMin = Math.max(1, Math.round(task.elapsedSeconds / 60));
+  return Math.max(0, task.budgetMinutes - usedMin);
+}
+
+function approveTask(state, dateStr, taskId) {
+  const day = ensureDayRecord(state, dateStr);
+  const task = day.tasks.find(t => t.id === taskId);
+  if (!task) return { savedMinutes: 0 };
+
+  if (
+    state.activeTimer &&
+    state.activeTimer.dateStr === dateStr &&
+    state.activeTimer.taskId === taskId
+  ) {
+    pauseAnyActiveTimer(state);
+  }
+
+  task.status = 'approved';
+  task.approvedAt = Date.now();
+  task.reworkNote = '';
+  if (task.progressCount < task.targetCount) {
+    task.progressCount = task.targetCount;
+  }
+
+  const saved = calculatePotentialSavedMinutes(task);
+  const deltaToCredit = Math.max(0, saved - (task.creditedMinutes || 0));
+  if (deltaToCredit > 0) {
+    task.creditedMinutes = (task.creditedMinutes || 0) + deltaToCredit;
+    addBankEntry(state, dateStr, deltaToCredit, `提前完成「${task.name}」验收通过`, 'earn');
+  }
+  saveState(state);
+  return { savedMinutes: deltaToCredit, totalSaved: saved };
+}
+
+function rejectTaskForRework(state, dateStr, taskId, reason) {
+  const day = ensureDayRecord(state, dateStr);
+  const task = day.tasks.find(t => t.id === taskId);
+  if (!task) return null;
+
+  task.status = 'rework';
+  task.reworkCount = (task.reworkCount || 0) + 1;
+  task.reworkNote = (reason || '质量需要再认真检查一下哦，返工时间会继续计入总耗时').trim();
+  saveState(state);
+  return task;
+}
+
+function manualAdjustTaskTime(state, dateStr, taskId, newMinutes, newBudget) {
+  const day = ensureDayRecord(state, dateStr);
+  const task = day.tasks.find(t => t.id === taskId);
+  if (!task) return null;
+  if (
+    state.activeTimer &&
+    state.activeTimer.dateStr === dateStr &&
+    state.activeTimer.taskId === taskId
+  ) {
+    pauseAnyActiveTimer(state);
+  }
+  if (typeof newMinutes === 'number' && !isNaN(newMinutes) && newMinutes >= 0) {
+    task.elapsedSeconds = Math.round(newMinutes * 60);
+    if (task.elapsedSeconds > 0 && task.actualStartMin == null) {
+      const start = task.scheduledStart ? timeToMin(task.scheduledStart) : Math.max(0, getNowMinutes() - newMinutes);
+      task.actualStartMin = start;
+      task.actualEndMin = start + Math.max(1, Math.round(newMinutes));
+    } else if (task.actualStartMin != null) {
+      task.actualEndMin = task.actualStartMin + Math.max(1, Math.round(newMinutes));
+    }
+  }
+  if (typeof newBudget === 'number' && !isNaN(newBudget) && newBudget >= 5) {
+    task.budgetMinutes = Math.round(newBudget);
+  }
+  saveState(state);
+  return task;
+}
+
+// ============================================================
+// Timeline Engine — 精确时间轴冲突检测、自动空档排程与绕过固定块一键顺延
+// ============================================================
+
+function getOccupiedFixedIntervals(day) {
+  return (day.fixedBlocks || [])
+    .map(b => ({ start: timeToMin(b.start), end: timeToMin(b.end), block: b }))
+    .filter(iv => iv.end > iv.start)
+    .sort((a, b) => a.start - b.start);
+}
+
+function getAllOccupiedIntervals(day, excludeTaskId = null) {
+  const intervals = getOccupiedFixedIntervals(day).map(iv => ({
+    start: iv.start,
+    end: iv.end,
+    kind: 'fixed'
+  }));
+  (day.tasks || []).forEach(t => {
+    if (t.id === excludeTaskId || !t.scheduledStart) return;
+    const s = timeToMin(t.scheduledStart);
+    intervals.push({ start: s, end: s + (t.budgetMinutes || 20), kind: 'task', taskId: t.id });
+  });
+  return intervals.sort((a, b) => a.start - b.start);
+}
+
+function intervalsOverlap(s1, e1, s2, e2) {
+  return s1 < e2 && s2 < e1;
+}
+
+function findNextFreeSlot(day, durationMin, searchFromMin, maxEndMin = 21 * 60 + 30, excludeTaskId = null) {
+  const occupied = getAllOccupiedIntervals(day, excludeTaskId);
+  let cursor = Math.ceil(searchFromMin / 5) * 5; // snap to 5 min
+  while (cursor + durationMin <= maxEndMin) {
+    const conflict = occupied.find(iv => intervalsOverlap(cursor, cursor + durationMin, iv.start, iv.end));
+    if (!conflict) {
+      return cursor;
+    }
+    cursor = Math.ceil(conflict.end / 5) * 5;
+  }
+  return null;
+}
+
+/**
+ * 一键智能顺延/提前：
+ * 把 anchorMin 之后（或排程在触发任务之后）的所有未完成学习任务，
+ * 从 anchorMin（向上取整到 5 分钟）开始紧密顺排，遇到任何固定块（兴趣班/吃饭/午休）自动绕过！
+ */
+function smartShiftSubsequentBlocks(state, dateStr, anchorMin, fromTaskId = null) {
+  const day = ensureDayRecord(state, dateStr);
+  const fixedIntervals = getOccupiedFixedIntervals(day);
+  const fromTask = fromTaskId ? day.tasks.find(t => t.id === fromTaskId) : null;
+  const fromScheduledMin = fromTask && fromTask.scheduledStart ? timeToMin(fromTask.scheduledStart) : -1;
+
+  // Pick uncompleted scheduled tasks that are after fromTask (or all uncompleted scheduled tasks)
+  const candidates = day.tasks
+    .filter(t => {
+      if (t.id === fromTaskId) return false;
+      if (t.status === 'approved' || t.status === 'pending_review') return false;
+      if (!t.scheduledStart) return false;
+      if (fromScheduledMin >= 0) {
+        return timeToMin(t.scheduledStart) >= fromScheduledMin;
+      }
+      return true;
+    })
+    .sort((a, b) => timeToMin(a.scheduledStart) - timeToMin(b.scheduledStart));
+
+  if (candidates.length === 0) return 0;
+
+  let cursor = Math.ceil(anchorMin / 5) * 5;
+  const maxEnd = 22 * 60;
+  let movedCount = 0;
+
+  candidates.forEach(task => {
+    const dur = task.budgetMinutes || 20;
+    // Jump over any fixed block that overlaps [cursor, cursor + dur]
+    let placed = false;
+    while (cursor + dur <= maxEnd) {
+      const hitFixed = fixedIntervals.find(iv => intervalsOverlap(cursor, cursor + dur, iv.start, iv.end));
+      if (!hitFixed) {
+        placed = true;
+        break;
+      }
+      cursor = Math.ceil(hitFixed.end / 5) * 5;
+    }
+    if (placed) {
+      const newStartStr = minToTime(cursor);
+      if (task.scheduledStart !== newStartStr) movedCount++;
+      task.scheduledStart = newStartStr;
+      cursor += dur + 5; // 5-minute breather gap between tasks
+    }
+  });
+
+  saveState(state);
+  return movedCount;
+}
+
+/**
+ * 一键自动排程：把某天所有未排到时间轴的任务自动插进空档（绕过固定块与已排任务）
+ */
+function autoPackDayTasks(state, dateStr) {
+  const day = ensureDayRecord(state, dateStr);
+  const startHour = day.isWeekend ? state.settings.weekendStartHour : state.settings.weekdayStartHour;
+  const endHour = day.isWeekend ? state.settings.weekendEndHour : state.settings.weekdayEndHour;
+  const unscheduled = day.tasks.filter(t => !t.scheduledStart && t.status !== 'approved');
+  let placedCount = 0;
+
+  unscheduled.forEach(task => {
+    const slot = findNextFreeSlot(day, task.budgetMinutes || 20, startHour * 60, endHour * 60, task.id);
+    if (slot != null) {
+      task.scheduledStart = minToTime(slot);
+      placedCount++;
+    }
+  });
+  saveState(state);
+  return placedCount;
+}
+
+function getDayCapacitySummary(state, dateStr) {
+  const day = ensureDayRecord(state, dateStr);
+  const startMin = (day.isWeekend ? state.settings.weekendStartHour : state.settings.weekdayStartHour) * 60;
+  const endMin = (day.isWeekend ? state.settings.weekendEndHour : state.settings.weekdayEndHour) * 60;
+  const totalWindow = Math.max(0, endMin - startMin);
+
+  let fixedMinutes = 0;
+  (day.fixedBlocks || []).forEach(b => {
+    const s = Math.max(startMin, timeToMin(b.start));
+    const e = Math.min(endMin, timeToMin(b.end));
+    if (e > s) fixedMinutes += e - s;
+  });
+
+  const availableStudyMin = Math.max(0, totalWindow - fixedMinutes);
+  const totalTaskBudget = (day.tasks || []).reduce((acc, t) => acc + (t.budgetMinutes || 0), 0);
+  const scheduledTaskBudget = (day.tasks || [])
+    .filter(t => !!t.scheduledStart)
+    .reduce((acc, t) => acc + (t.budgetMinutes || 0), 0);
+
+  return {
+    availableStudyMin,
+    totalTaskBudget,
+    scheduledTaskBudget,
+    fixedMinutes,
+    overloadMinutes: Math.max(0, totalTaskBudget - availableStudyMin)
+  };
+}
+
+function moveTaskBetweenDays(state, fromDateStr, toDateStr, taskId) {
+  const fromDay = ensureDayRecord(state, fromDateStr);
+  const toDay = ensureDayRecord(state, toDateStr);
+  const idx = fromDay.tasks.findIndex(t => t.id === taskId);
+  if (idx === -1) return false;
+  const [task] = fromDay.tasks.splice(idx, 1);
+  // Find a free slot on the destination day
+  const startH = toDay.isWeekend ? state.settings.weekendStartHour : state.settings.weekdayStartHour;
+  const endH = toDay.isWeekend ? state.settings.weekendEndHour : state.settings.weekdayEndHour;
+  const slot = findNextFreeSlot(toDay, task.budgetMinutes || 20, startH * 60, endH * 60);
+  task.scheduledStart = slot != null ? minToTime(slot) : null;
+  toDay.tasks.push(task);
+  saveState(state);
+  return true;
+}
+
+// ============================================================
+// Free Time Bank — 自由时间银行（累计 + 每日上限 + 倒计时消费 + 兑换）
+// ============================================================
+
+function addBankEntry(state, dateStr, deltaMinutes, reason, type = 'earn') {
+  const delta = Math.round(deltaMinutes);
+  if (delta === 0) return;
+  state.bank.balanceMinutes = Math.max(0, Math.round((state.bank.balanceMinutes || 0) + delta));
+  state.bank.ledger.unshift({
+    id: uid('lg'),
+    date: dateStr,
+    ts: Date.now(),
+    delta,
+    reason,
+    type
+  });
+  if (state.bank.ledger.length > 200) {
+    state.bank.ledger.length = 200;
+  }
+}
+
+function getDailyFreeLimit(state, dateStr) {
+  return isWeekend(dateStr)
+    ? state.settings.dailyFreeLimitWeekend
+    : state.settings.dailyFreeLimitWeekday;
+}
+
+function getSpentFreeSecondsToday(state, dateStr) {
+  const day = ensureDayRecord(state, dateStr);
+  let sec = day.freeTimeSpentSeconds || 0;
+  if (state.activeFreeTimer && state.activeFreeTimer.dateStr === dateStr) {
+    sec += Math.max(0, Math.floor((Date.now() - state.activeFreeTimer.startedAt) / 1000));
+  }
+  return sec;
+}
+
+function getRemainingDailyQuotaMinutes(state, dateStr) {
+  const limit = getDailyFreeLimit(state, dateStr);
+  const spentMin = Math.floor(getSpentFreeSecondsToday(state, dateStr) / 60);
+  return Math.max(0, limit - spentMin);
+}
+
+function startFreeTimeTimer(state, dateStr, plannedMinutes) {
+  const maxAllowed = Math.min(state.bank.balanceMinutes || 0, getRemainingDailyQuotaMinutes(state, dateStr));
+  if (maxAllowed <= 0) return { ok: false, error: '当前没有可用的自由时间余额或已达到今日上限啦' };
+  const mins = Math.min(Math.max(1, Math.round(plannedMinutes)), maxAllowed);
+
+  pauseAnyActiveTimer(state);
+  if (state.activeFreeTimer) {
+    stopFreeTimeTimer(state);
+  }
+  state.activeFreeTimer = {
+    dateStr,
+    startedAt: Date.now(),
+    plannedMinutes: mins
+  };
+  saveState(state);
+  return { ok: true, plannedMinutes: mins };
+}
+
+function stopFreeTimeTimer(state) {
+  if (!state.activeFreeTimer) return { usedMinutes: 0 };
+  const { dateStr, startedAt, plannedMinutes } = state.activeFreeTimer;
+  const elapsedSec = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+  const cappedSec = Math.min(elapsedSec, plannedMinutes * 60);
+  const day = ensureDayRecord(state, dateStr);
+  day.freeTimeSpentSeconds = (day.freeTimeSpentSeconds || 0) + cappedSec;
+
+  const usedMin = cappedSec >= 20 ? Math.max(1, Math.round(cappedSec / 60)) : 0;
+  if (usedMin > 0) {
+    addBankEntry(state, dateStr, -usedMin, `使用自由时间（倒计时 ${usedMin} 分钟）`, 'spend');
+  }
+  state.activeFreeTimer = null;
+  saveState(state);
+  return { usedMinutes: usedMin };
+}
+
+function redeemReward(state, dateStr, rewardId) {
+  const rw = state.rewards.find(r => r.id === rewardId);
+  if (!rw) return { ok: false, error: '未找到该奖励项' };
+  if ((state.bank.balanceMinutes || 0) < rw.costMinutes) {
+    return { ok: false, error: `余额不足，还需要再攒 ${rw.costMinutes - (state.bank.balanceMinutes || 0)} 分钟` };
+  }
+  addBankEntry(state, dateStr, -rw.costMinutes, `兑换奖励：${rw.emoji} ${rw.name}`, 'redeem');
+  saveState(state);
+  return { ok: true, reward: rw };
+}
+
+// ============================================================
+// Analytics & Streaks — 分项耗时均值、连胜天数与一键预算校准
+// ============================================================
+
+function computeDuolingoStreak(state, anchorDateStr) {
+  // Count consecutive days up to anchorDateStr (or yesterday if today not yet done) where Duolingo is approved or pending_review
+  function isDuoDone(dStr) {
+    const day = state.days[dStr];
+    if (!day) return false;
+    return day.tasks.some(
+      t => (t.key === 'duo' || t.isStreakAnchor) && (t.status === 'approved' || t.status === 'pending_review')
+    );
+  }
+  let streak = 0;
+  let cursor = anchorDateStr;
+  if (!isDuoDone(cursor)) {
+    cursor = addDays(cursor, -1);
+  }
+  while (isDuoDone(cursor) && streak < 3650) {
+    streak++;
+    cursor = addDays(cursor, -1);
+  }
+  return streak;
+}
+
+function computeAllClearStreak(state, anchorDateStr) {
+  function isAllClear(dStr) {
+    const day = state.days[dStr];
+    if (!day || !day.tasks.length) return false;
+    return day.tasks.every(t => t.status === 'approved');
+  }
+  let streak = 0;
+  let cursor = anchorDateStr;
+  if (!isAllClear(cursor)) {
+    cursor = addDays(cursor, -1);
+  }
+  while (isAllClear(cursor) && streak < 3650) {
+    streak++;
+    cursor = addDays(cursor, -1);
+  }
+  return streak;
+}
+
+function computeAnalytics(state, rangeDays = 7) {
+  const today = getTodayStr();
+  const validDates = new Set();
+  for (let i = 0; i < rangeDays; i++) {
+    validDates.add(addDays(today, -i));
+  }
+
+  const byKey = {}; // key -> { key, name, emoji, color, samples: [min], budgets: [min], approvedCount, reworkTotal }
+  const dailyTrend = [];
+
+  for (let i = rangeDays - 1; i >= 0; i--) {
+    const dStr = addDays(today, -i);
+    const day = state.days[dStr];
+    let totalStudyMin = 0;
+    let totalSavedMin = 0;
+    let completed = 0;
+    let total = 0;
+
+    if (day) {
+      total = day.tasks.length;
+      day.tasks.forEach(t => {
+        if (t.status === 'approved' || t.status === 'pending_review') {
+          completed++;
+        }
+        if (t.elapsedSeconds > 0 && (t.status === 'approved' || t.status === 'pending_review')) {
+          const usedMin = Math.max(1, Math.round(t.elapsedSeconds / 60));
+          totalStudyMin += usedMin;
+          if (t.status === 'approved') {
+            totalSavedMin += Math.max(0, (t.budgetMinutes || 0) - usedMin);
+          }
+
+          const k = t.key || t.name;
+          if (!byKey[k]) {
+            byKey[k] = {
+              key: k,
+              name: t.name,
+              emoji: t.emoji,
+              color: t.color || SUBJECT_PALETTE.custom.color,
+              samples: [],
+              budgets: [],
+              reworkTotal: 0
+            };
+          }
+          byKey[k].samples.push(usedMin);
+          byKey[k].budgets.push(t.budgetMinutes || 20);
+          byKey[k].reworkTotal += t.reworkCount || 0;
+        }
+      });
+    }
+
+    dailyTrend.push({
+      dateStr: dStr,
+      label: dStr.slice(5) + ' ' + getChineseWeekday(dStr).slice(1),
+      shortLabel: getChineseWeekday(dStr),
+      totalStudyMin,
+      totalSavedMin,
+      completed,
+      total
+    });
+  }
+
+  const perTask = Object.values(byKey)
+    .map(item => {
+      const sum = item.samples.reduce((a, b) => a + b, 0);
+      const avg = Math.round((sum / item.samples.length) * 10) / 10;
+      const min = Math.min(...item.samples);
+      const max = Math.max(...item.samples);
+      const avgBudget = Math.round(item.budgets.reduce((a, b) => a + b, 0) / item.budgets.length);
+      const onTimeCount = item.samples.filter((s, idx) => s <= item.budgets[idx]).length;
+      const onTimeRate = Math.round((onTimeCount / item.samples.length) * 100);
+      return {
+        ...item,
+        count: item.samples.length,
+        avgMin: avg,
+        recommendedBudget: Math.max(5, Math.ceil(avg / 5) * 5),
+        minMin: min,
+        maxMin: max,
+        avgBudget,
+        onTimeRate
+      };
+    })
+    .sort((a, b) => b.avgMin - a.avgMin);
+
+  return { perTask, dailyTrend };
+}
+
+function calibrateBudgetsFromHistory(state, keyOrAll = 'ALL', rangeDays = 14) {
+  const { perTask } = computeAnalytics(state, rangeDays);
+  let updated = 0;
+  perTask.forEach(stat => {
+    if (keyOrAll !== 'ALL' && stat.key !== keyOrAll) return;
+    if (stat.count < 1) return;
+    ['weekday', 'weekend'].forEach(mode => {
+      state.templates[mode].forEach(tpl => {
+        if (tpl.key === stat.key) {
+          tpl.budgetMinutes = stat.recommendedBudget;
+          updated++;
+        }
+      });
+    });
+  });
+  saveState(state);
+  return updated;
+}
+
+function loadDemoHistoryData(state) {
+  const today = getTodayStr();
+  const sampleDurations = {
+    stretch: [12, 14, 11, 13, 15, 12],
+    math:    [26, 34, 28, 25, 38, 32],
+    chinese: [28, 31, 25, 29, 35, 30],
+    english: [16, 18, 15, 19, 22, 17],
+    ixl:     [22, 27, 20, 23, 25, 21],
+    raz:     [18, 17, 19, 16, 20, 18],
+    duo:     [12, 11, 14, 10, 13, 12],
+    writing: [14, 16, 15, 13, 18, 15]
+  };
+
+  for (let offset = 6; offset >= 1; offset--) {
+    const dStr = addDays(today, -offset);
+    delete state.days[dStr];
+    const day = ensureDayRecord(state, dStr);
+    let cursor = day.isWeekend ? 9 * 60 : 16 * 60 + 30;
+    day.tasks.forEach(t => {
+      const arr = sampleDurations[t.key] || [20];
+      const mins = arr[(offset - 1) % arr.length];
+      t.elapsedSeconds = mins * 60;
+      t.progressCount = t.targetCount;
+      t.status = 'approved';
+      t.actualStartMin = cursor;
+      t.actualEndMin = cursor + mins;
+      cursor += mins + 10;
+      const saved = Math.max(0, t.budgetMinutes - mins);
+      t.creditedMinutes = saved;
+      if (saved > 0) {
+        addBankEntry(state, dStr, saved, `提前完成「${t.name}」验收通过`, 'earn');
+      }
+    });
+  }
+  // Ensure today exists cleanly
+  ensureDayRecord(state, today);
+  saveState(state);
+}
+
+
+// ============================================================
+// pwa.js — iPadOS 离线缓存、IndexedDB 双保险、防息屏与温和提示音
+// ============================================================
+
+const IDB_DB_NAME = 'kid_time_manager_idb';
+const IDB_STORE_NAME = 'state_backup';
+const IDB_RECORD_KEY = 'latest';
+
+const pwaState = {
+  isStandalone: false,
+  isIOSOrIPad: false,
+  swReady: false,
+  storagePersisted: false,
+  idbReady: false,
+  wakeLockActive: false,
+  installBannerDismissed: false
+};
+
+let currentWakeLock = null;
+
+function detectPlatform() {
+  try {
+    const ua = navigator.userAgent || '';
+    const isIPadOS13Plus = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+    pwaState.isIOSOrIPad = /iPad|iPhone|iPod/.test(ua) || isIPadOS13Plus;
+    pwaState.isStandalone =
+      window.navigator.standalone === true ||
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    pwaState.installBannerDismissed = localStorage.getItem('tm_dismiss_install_tip') === '1';
+  } catch (e) {
+    // ignore in headless test environments
+  }
+}
+
+// IndexedDB Dual-Write Mirror (protects against Safari cache eviction)
+function openStateIDB() {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') {
+      reject(new Error('IndexedDB unavailable'));
+      return;
+    }
+    const req = indexedDB.open(IDB_DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(IDB_STORE_NAME)) {
+        db.createObjectStore(IDB_STORE_NAME);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function idbMirrorState(stateObj) {
+  if (typeof indexedDB === 'undefined') return;
+  openStateIDB()
+    .then(db => {
+      const tx = db.transaction(IDB_STORE_NAME, 'readwrite');
+      tx.objectStore(IDB_STORE_NAME).put(JSON.stringify(stateObj), IDB_RECORD_KEY);
+      pwaState.idbReady = true;
+    })
+    .catch(() => {});
+}
+
+function idbRestoreIfNeeded() {
+  if (typeof indexedDB === 'undefined') return;
+  openStateIDB()
+    .then(db => {
+      pwaState.idbReady = true;
+      const existingLocal = localStorage.getItem(STORAGE_KEY);
+      if (existingLocal) {
+        // Mirror current localStorage into IDB so both are in sync
+        idbMirrorState(appState);
+        return;
+      }
+      const tx = db.transaction(IDB_STORE_NAME, 'readonly');
+      const getReq = tx.objectStore(IDB_STORE_NAME).get(IDB_RECORD_KEY);
+      getReq.onsuccess = () => {
+        if (getReq.result) {
+          try {
+            const parsed = JSON.parse(getReq.result);
+            if (parsed && parsed.templates && parsed.days) {
+              localStorage.setItem(STORAGE_KEY, getReq.result);
+              appState = loadState();
+              if (typeof render === 'function') render();
+              if (typeof showToast === 'function') showToast('🛡️ 已自动从 iPad 本地双保险恢复历史数据');
+            }
+          } catch (e) {}
+        }
+      };
+    })
+    .catch(() => {});
+}
+
+// Persistent Storage Request
+function requestDurableStorage() {
+  try {
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().then(granted => {
+        pwaState.storagePersisted = !!granted;
+      }).catch(() => {});
+    }
+  } catch (e) {}
+}
+
+// Service Worker Registration (HTTPS or localhost)
+function registerOfflineServiceWorker() {
+  try {
+    const isSecure =
+      typeof location !== 'undefined' &&
+      (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+    if (isSecure && 'serviceWorker' in navigator) {
+      navigator.serviceWorker
+        .register('./sw.js', { scope: './' })
+        .then(reg => {
+          pwaState.swReady = true;
+          if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        })
+        .catch(() => {});
+    }
+  } catch (e) {}
+}
+
+// Screen Wake Lock (Keep iPad screen awake while timer is actively running!)
+async function syncWakeLock() {
+  try {
+    if (typeof navigator === 'undefined' || !('wakeLock' in navigator)) return;
+    const shouldStayAwake = !!(appState && (appState.activeTimer || appState.activeFreeTimer));
+
+    if (shouldStayAwake && !currentWakeLock) {
+      currentWakeLock = await navigator.wakeLock.request('screen');
+      pwaState.wakeLockActive = true;
+      currentWakeLock.addEventListener('release', () => {
+        currentWakeLock = null;
+        pwaState.wakeLockActive = false;
+      });
+    } else if (!shouldStayAwake && currentWakeLock) {
+      await currentWakeLock.release();
+      currentWakeLock = null;
+      pwaState.wakeLockActive = false;
+    }
+  } catch (e) {
+    pwaState.wakeLockActive = false;
+  }
+}
+
+// Gentle Synthesized Chime (Zero external audio files, works 100% offline)
+function playGentleChime(kind = 'success') {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const notes = kind === 'alarm' ? [659.25, 523.25, 659.25] : [523.25, 659.25, 783.99];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const start = ctx.currentTime + i * 0.13;
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.exponentialRampToValueAtTime(0.14, start + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.34);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.36);
+    });
+  } catch (e) {}
+}
+
+function dismissInstallBanner() {
+  pwaState.installBannerDismissed = true;
+  try {
+    localStorage.setItem('tm_dismiss_install_tip', '1');
+  } catch (e) {}
+  if (typeof render === 'function') render();
+}
+
+function initPWA() {
+  detectPlatform();
+  registerOfflineServiceWorker();
+  requestDurableStorage();
+  idbRestoreIfNeeded();
+  syncWakeLock();
+
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncWakeLock();
+      }
+    });
+  }
+}
+
+
+// ============================================================
+// ui.js — 交互界面渲染、局部实时跳表、模态框与动效
+// ============================================================
+
+let appState = loadState();
+let currentDateStr = getTodayStr();
+let activeTab = 'today'; // 'today' | 'weekend' | 'bank' | 'analytics' | 'parent'
+let isParentMode = false;
+let weekendAnchorStr = getTodayStr();
+let analyticsRange = 7;
+let templateEditScope = 'weekday'; // 'weekday' | 'weekend'
+let fixedEditScope = 'saturday'; // 'weekday' | 'saturday' | 'sunday'
+let pendingShiftSuggestion = null;
+let activeModal = null; // { type, ... }
+let pinInputBuffer = '';
+let mathChallenge = null;
+
+function esc(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function showToast(msg) {
+  const container = document.getElementById('toast-container');
+  if (!container) return;
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    setTimeout(() => el.remove(), 220);
+  }, 2600);
+}
+
+function fireConfetti() {
+  const colors = ['#4f7cff', '#22b573', '#ffbe55', '#ff7a59', '#ec4899', '#8b5cf6'];
+  for (let i = 0; i < 34; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.background = colors[i % colors.length];
+    piece.style.animationDelay = Math.random() * 0.35 + 's';
+    piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 1900);
+  }
+}
+
+function getAllPendingReviews() {
+  const list = [];
+  Object.keys(appState.days)
+    .sort()
+    .reverse()
+    .forEach(dStr => {
+      const day = appState.days[dStr];
+      (day.tasks || []).forEach(t => {
+        if (t.status === 'pending_review') {
+          list.push({ dateStr: dStr, task: t });
+        }
+      });
+    });
+  return list;
+}
+
+function requireParentMode(callback) {
+  if (isParentMode) {
+    callback();
+    return;
+  }
+  pinInputBuffer = '';
+  if (appState.settings.lockType === 'math') {
+    const a = 12 + Math.floor(Math.random() * 14);
+    const b = 4 + Math.floor(Math.random() * 6);
+    mathChallenge = { a, b, answer: a * b };
+  }
+  activeModal = { type: 'parent_unlock', onSuccess: callback };
+  render();
+}
+
+// ============================================================
+// Master Render
+// ============================================================
+
+function render() {
+  ensureDayRecord(appState, currentDateStr);
+  const root = document.getElementById('app');
+  if (!root) return;
+
+  const pendingList = getAllPendingReviews();
+  const duoStreak = computeDuolingoStreak(appState, getTodayStr());
+
+  root.innerHTML = `
+    <div class="app-shell">
+      ${renderIPadInstallBanner()}
+      ${renderTopBar(pendingList.length, duoStreak)}
+      ${renderNavTabs(pendingList.length)}
+      ${renderActiveTimerBanner()}
+      ${renderActiveFreeTimeBanner()}
+      ${renderShiftBanner()}
+      <main>
+        ${activeTab === 'today' ? renderTodayTab() : ''}
+        ${activeTab === 'weekend' ? renderWeekendTab() : ''}
+        ${activeTab === 'bank' ? renderBankTab() : ''}
+        ${activeTab === 'analytics' ? renderAnalyticsTab() : ''}
+        ${activeTab === 'parent' ? renderParentTab(pendingList) : ''}
+      </main>
+    </div>
+    ${renderModal()}
+  `;
+}
+
+function renderIPadInstallBanner() {
+  if (typeof pwaState === 'undefined') return '';
+  if (!pwaState.isIOSOrIPad || pwaState.isStandalone || pwaState.installBannerDismissed) return '';
+  return `
+    <div class="ipad-install-banner">
+      <div>
+        <strong>📲 安装到 iPad 桌面（离线本地版）：</strong>
+        点击 Safari 顶部/底部的 <strong>「分享 ⎙」→「添加到主屏幕」</strong>，即可全屏无地址栏、断网秒开、数据永久保存在 iPad 本地！
+      </div>
+      <button class="btn btn-soft btn-sm" onclick="dismissInstallBanner()">我知道了</button>
+    </div>
+  `;
+}
+
+function renderTopBar(pendingCount, duoStreak) {
+  const isWknd = isWeekend(currentDateStr);
+  const isToday = currentDateStr === getTodayStr();
+  return `
+    <header class="top-bar">
+      <div class="brand-area">
+        <div class="brand-logo">⏱️</div>
+        <div>
+          <div class="brand-title">
+            时光小管家
+            <span style="font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#f3efe7;color:#6c6254;">
+              ${esc(appState.settings.childName)}的专属效率台
+            </span>
+          </div>
+          <div class="brand-sub">精准记录分项耗时 · 科学时间轴 · 早做完早玩</div>
+        </div>
+      </div>
+
+      <div class="date-nav">
+        <button onclick="shiftCurrentDate(-1)" title="前一天">‹</button>
+        <div class="date-label">
+          ${currentDateStr} ${getChineseWeekday(currentDateStr)}
+          <span class="day-badge ${isWknd ? 'weekend' : 'weekday'}">${isWknd ? '周末' : '平日'}</span>
+        </div>
+        <button onclick="shiftCurrentDate(1)" title="后一天">›</button>
+        ${!isToday ? `<button onclick="goToday()" style="width:auto;padding:0 10px;border-radius:999px;font-size:12px;">回今天</button>` : ''}
+      </div>
+
+      <div class="top-actions">
+        <div class="stat-pill streak" title="多邻国连续打卡天数">
+          🔥 多邻国连胜 ${duoStreak} 天
+        </div>
+        <button class="stat-pill bank" onclick="switchTab('bank')" title="点击进入自由时间银行">
+          🪙 自由时间 ${appState.bank.balanceMinutes || 0} 分
+        </button>
+        <button class="mode-btn ${isParentMode ? 'parent-active' : ''}" onclick="toggleParentMode()">
+          ${isParentMode ? '🔓 家长模式（点击退出）' : '🔒 家长模式'}
+          ${pendingCount > 0 ? `<span class="pending-dot">${pendingCount}</span>` : ''}
+        </button>
+      </div>
+    </header>
+  `;
+}
+
+function renderNavTabs(pendingCount) {
+  const tabs = [
+    { id: 'today', label: '⏰ 今日打卡与时间轴' },
+    { id: 'weekend', label: '🗓️ 周末双日排程' },
+    { id: 'bank', label: '🪙 自由时间银行' },
+    { id: 'analytics', label: '📊 耗时复盘统计' },
+    { id: 'parent', label: `✅ 家长验收与设置`, badge: pendingCount }
+  ];
+  return `
+    <nav class="nav-tabs">
+      ${tabs.map(t => `
+        <button class="nav-tab ${activeTab === t.id ? 'active' : ''}" onclick="switchTab('${t.id}')">
+          ${t.label}
+          ${t.badge ? `<span class="pending-dot">${t.badge}</span>` : ''}
+        </button>
+      `).join('')}
+    </nav>
+  `;
+}
+
+function renderActiveTimerBanner() {
+  if (!appState.activeTimer) return '';
+  const { dateStr, taskId } = appState.activeTimer;
+  const day = appState.days[dateStr];
+  const task = day && day.tasks.find(t => t.id === taskId);
+  if (!task) return '';
+
+  const liveSec = getTaskLiveSeconds(appState, dateStr, task);
+  const budgetSec = (task.budgetMinutes || 20) * 60;
+  const pct = Math.min(100, Math.round((liveSec / Math.max(1, budgetSec)) * 100));
+  const tone = liveSec > budgetSec ? 'over' : liveSec > budgetSec * 0.85 ? 'warn' : '';
+  const remainSec = budgetSec - liveSec;
+  const hint =
+    remainSec >= 0
+      ? `距离目标预算还有 ${formatClock(remainSec)}，专注加油！`
+      : `已超过预算 ${formatClock(-remainSec)}，稳住节奏认真完成就好`;
+
+  return `
+    <section class="focus-banner ${tone}" id="active-focus-banner">
+      <div class="focus-info">
+        <div class="focus-emoji">${esc(task.emoji)}</div>
+        <div>
+          <div style="font-size:13px;opacity:0.86;font-weight:700;">
+            正在专注计时 · ${dateStr} · 预算 ${task.budgetMinutes} 分钟
+          </div>
+          <div style="font-size:20px;font-weight:800;margin-top:1px;">${esc(task.name)}</div>
+          <div style="font-size:12.5px;opacity:0.9;margin-top:2px;" data-live-hint="${task.id}">${hint}</div>
+          <div class="focus-budget-bar">
+            <div class="focus-budget-fill" data-live-bar="${task.id}" style="width:${pct}%"></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+        <div class="focus-clock" data-live-clock="${task.id}">${formatClock(liveSec)}</div>
+        <div class="focus-controls">
+          <button class="btn btn-ghost-white" onclick="handlePauseTask('${dateStr}','${task.id}')">⏸ 暂停</button>
+          <button class="btn btn-white" onclick="handleFinishTask('${dateStr}','${task.id}')">🎉 我完成了！</button>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function renderActiveFreeTimeBanner() {
+  if (!appState.activeFreeTimer) return '';
+  const { startedAt, plannedMinutes } = appState.activeFreeTimer;
+  const elapsedSec = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+  const totalSec = plannedMinutes * 60;
+  const remainSec = Math.max(0, totalSec - elapsedSec);
+  const pct = Math.min(100, Math.round((remainSec / Math.max(1, totalSec)) * 100));
+
+  return `
+    <section class="focus-banner free-time">
+      <div class="focus-info">
+        <div class="focus-emoji">🎮</div>
+        <div>
+          <div style="font-size:13px;opacity:0.88;font-weight:700;">自由支配时间倒计时中 · 本次计划 ${plannedMinutes} 分钟</div>
+          <div style="font-size:19px;font-weight:800;">尽情享受自己赚来的快乐时光！</div>
+          <div class="focus-budget-bar">
+            <div class="focus-budget-fill" data-free-bar="1" style="width:${pct}%"></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <div class="focus-clock" data-free-clock="1">${formatClock(remainSec)}</div>
+        <button class="btn btn-white" onclick="handleStopFreeTime()">⏹ 提前结束并结算</button>
+      </div>
+    </section>
+  `;
+}
+
+function renderShiftBanner() {
+  if (!pendingShiftSuggestion || pendingShiftSuggestion.dateStr !== currentDateStr) return '';
+  const s = pendingShiftSuggestion;
+  const early = s.diffMinutes < 0;
+  const absMin = Math.abs(Math.round(s.diffMinutes));
+  return `
+    <div class="shift-banner">
+      <div style="font-size:13.5px;font-weight:700;color:#2148a8;">
+        ✨ 「${esc(s.fromTaskName)}」比原计划${early ? `提前了 ${absMin} 分钟` : `推迟了 ${absMin} 分钟`}结束！是否把后续未完成的学习任务自动${early ? '提前' : '顺延'}对齐当前时间（自动绕过兴趣班和吃饭块）？
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary btn-sm" onclick="applySmartShift()">⚡ 一键智能重排</button>
+        <button class="btn btn-soft btn-sm" onclick="dismissShiftBanner()">保持原计划</button>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// Tab 1: 今日打卡与精确时间轴
+// ============================================================
+
+function renderTodayTab() {
+  const day = ensureDayRecord(appState, currentDateStr);
+  const totalTasks = day.tasks.length;
+  const approvedCount = day.tasks.filter(t => t.status === 'approved').length;
+  const pendingCount = day.tasks.filter(t => t.status === 'pending_review').length;
+  const doneOrPending = approvedCount + pendingCount;
+  const pct = totalTasks ? Math.round((doneOrPending / totalTasks) * 100) : 0;
+
+  const totalBudget = day.tasks.reduce((s, t) => s + (t.budgetMinutes || 0), 0);
+  const totalElapsedSec = day.tasks.reduce((s, t) => s + getTaskLiveSeconds(appState, currentDateStr, t), 0);
+  const totalEarnedToday = day.tasks.reduce((s, t) => s + (t.creditedMinutes || 0), 0);
+
+  return `
+    <div class="summary-strip">
+      <div class="metric-box">
+        <div class="metric-label">今日任务进度</div>
+        <div class="metric-value">${doneOrPending} <span class="metric-unit">/ ${totalTasks} 项（已验收 ${approvedCount}）</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">今日总计耗时 / 总预算</div>
+        <div class="metric-value">${Math.round(totalElapsedSec / 60)} <span class="metric-unit">/ ${totalBudget} 分钟</span></div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">今日验收赚取自由时间</div>
+        <div class="metric-value" style="color:var(--success);">+${totalEarnedToday} <span class="metric-unit">分钟</span></div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">待家长验收</div>
+        <div class="metric-value" style="color:${pendingCount > 0 ? 'var(--warning)' : 'var(--text-main)'};">
+          ${pendingCount} <span class="metric-unit">项</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="today-grid">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🎯 今日打卡任务清单</div>
+            <div class="card-sub">点「开始计时」专注推进，完成后点「我完成了」停表等待家长验收</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${isParentMode ? `<button class="btn btn-primary btn-sm" onclick="openAddTaskModal('${currentDateStr}')">+ 加临时任务</button>` : ''}
+            ${pendingCount > 0 ? `<button class="btn btn-warning btn-sm" onclick="switchTab('parent')">去验收 (${pendingCount})</button>` : ''}
+          </div>
+        </div>
+        <div class="task-list">
+          ${day.tasks.map(t => renderTaskCard(currentDateStr, t)).join('')}
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🕒 今日精确时间轴（双轨对照）</div>
+            <div class="card-sub">左侧：计划时间块 · 右侧：实际执行时间对比</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-soft btn-sm" onclick="handleManualSmartShift('${currentDateStr}')" title="按当前时刻自动顺排剩余任务，绕过固定块">⚡ 顺延对齐</button>
+            ${isParentMode ? `<button class="btn btn-soft btn-sm" onclick="handleAutoPackDay('${currentDateStr}')">🪄 自动填满空档</button>` : ''}
+            ${isParentMode ? `<button class="btn btn-soft btn-sm" onclick="openAddFixedModal('${currentDateStr}')">+ 固定日程</button>` : ''}
+          </div>
+        </div>
+        ${renderExactTimeline(currentDateStr, { dualTrack: true, compact: false })}
+      </section>
+    </div>
+  `;
+}
+
+function renderTaskCard(dateStr, task) {
+  const liveSec = getTaskLiveSeconds(appState, dateStr, task);
+  const usedMin = Math.round(liveSec / 60);
+  const budgetSec = (task.budgetMinutes || 20) * 60;
+  const diffMin = task.budgetMinutes - usedMin;
+  const isRunning = task.status === 'running';
+
+  let timeStatusHtml = '';
+  if (liveSec > 0) {
+    if (liveSec <= budgetSec) {
+      timeStatusHtml = `<span class="time-good">省下 ${Math.max(0, diffMin)} 分钟</span>`;
+    } else {
+      timeStatusHtml = `<span class="time-over">超时 ${Math.max(1, -diffMin)} 分钟</span>`;
+    }
+  }
+
+  const statusLabels = {
+    todo: '',
+    running: '<span class="status-tag running">● 计时中</span>',
+    paused: '<span class="status-tag paused">⏸ 已暂停</span>',
+    pending_review: '<span class="status-tag pending_review">⏳ 待家长验收</span>',
+    approved: `<span class="status-tag approved">✅ 已验收${task.creditedMinutes > 0 ? ` (+${task.creditedMinutes}分)` : ''}</span>`,
+    rework: `<span class="status-tag rework">↩️ 返工第 ${task.reworkCount} 次</span>`
+  };
+
+  const scheduleText = task.scheduledStart
+    ? `📅 ${task.scheduledStart}-${minToTime(timeToMin(task.scheduledStart) + task.budgetMinutes)}`
+    : '📅 未排入时间轴';
+
+  // Step counter UI for multi-count habits (锻炼拉伸 100下, IXL 2个, RAZ 2本)
+  let stepUi = '';
+  if (task.targetCount > 1 && task.status !== 'approved') {
+    if (task.targetCount <= 5) {
+      const dots = [];
+      for (let i = 1; i <= task.targetCount; i++) {
+        const done = task.progressCount >= i;
+        dots.push(`
+          <button class="step-dot ${done ? 'done' : ''}" onclick="setTaskProgress('${dateStr}','${task.id}',${done && task.progressCount === i ? i - 1 : i})">
+            ${done ? '✓' : '○'} 第 ${i} ${esc(task.targetUnit)}
+          </button>
+        `);
+      }
+      stepUi = `<div class="step-row"><span style="font-size:12px;color:var(--text-sub);font-weight:700;">完成进度：</span>${dots.join('')}</div>`;
+    } else {
+      // Large count like 锻炼拉伸 100 下
+      const incs = task.stepIncrements && task.stepIncrements.length ? task.stepIncrements : [10, 20, 50];
+      stepUi = `
+        <div class="step-row">
+          <span style="font-size:12px;color:var(--text-sub);font-weight:700;">计数进度：<strong>${task.progressCount} / ${task.targetCount} ${esc(task.targetUnit)}</strong></span>
+          ${incs.map(inc => `<button class="step-dot" onclick="incrementTaskProgress('${dateStr}','${task.id}',${inc})">+${inc}</button>`).join('')}
+          ${task.progressCount < task.targetCount ? `<button class="step-dot done" onclick="setTaskProgress('${dateStr}','${task.id}',${task.targetCount})">全部完成</button>` : ''}
+          ${task.progressCount > 0 ? `<button class="step-dot" onclick="setTaskProgress('${dateStr}','${task.id}',0)">归零</button>` : ''}
+        </div>
+      `;
+    }
+  }
+
+  // School homework notes & subtasks
+  let homeworkUi = '';
+  if (task.allowSubtasks) {
+    const subtasks = task.subtasks || [];
+    homeworkUi = `
+      <div class="homework-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+          <span style="font-size:12px;font-weight:700;color:var(--text-sub);">📋 今日作业明细 / 子任务</span>
+          ${subtasks.length ? `<span style="font-size:11.5px;color:var(--text-muted);">${subtasks.filter(s => s.done).length}/${subtasks.length} 已勾</span>` : ''}
+        </div>
+        ${subtasks.map(st => `
+          <div class="subtask-item">
+            <label class="subtask-left ${st.done ? 'checked' : ''}">
+              <input type="checkbox" ${st.done ? 'checked' : ''} onchange="toggleSubtask('${dateStr}','${task.id}','${st.id}')" />
+              <span>${esc(st.text)}</span>
+            </label>
+            <button style="color:var(--text-muted);font-size:12px;" onclick="deleteSubtask('${dateStr}','${task.id}','${st.id}')" title="删除">✕</button>
+          </div>
+        `).join('')}
+        ${task.status !== 'approved' ? `
+          <div class="subtask-add-row">
+            <input class="input-sm" id="sub_in_${task.id}" placeholder="记一项具体作业（如：口算2页 / 订正卷子），回车添加" onkeydown="if(event.key==='Enter'){addSubtask('${dateStr}','${task.id}');}" />
+            <button class="btn btn-soft btn-sm" onclick="addSubtask('${dateStr}','${task.id}')">+ 添加</button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  // Action Buttons
+  let actionsHtml = '';
+  if (task.status === 'approved') {
+    actionsHtml = isParentMode
+      ? `<button class="btn btn-soft btn-sm" onclick="openTaskEditModal('${dateStr}','${task.id}')">修改</button>`
+      : `<span style="font-size:12.5px;font-weight:700;color:var(--success);">棒极了！</span>`;
+  } else if (task.status === 'pending_review') {
+    actionsHtml = isParentMode
+      ? `
+        <button class="btn btn-success btn-sm" onclick="handleApproveTask('${dateStr}','${task.id}')">✅ 通过</button>
+        <button class="btn btn-danger btn-sm" onclick="openRejectModal('${dateStr}','${task.id}')">↩️ 打回</button>
+      `
+      : `
+        <button class="btn btn-soft btn-sm" onclick="handleResumeFromPending('${dateStr}','${task.id}')">还要补充</button>
+      `;
+  } else if (isRunning) {
+    actionsHtml = `
+      <button class="btn btn-soft btn-sm" onclick="handlePauseTask('${dateStr}','${task.id}')">⏸ 暂停</button>
+      <button class="btn btn-success btn-sm" onclick="handleFinishTask('${dateStr}','${task.id}')">🎉 完成</button>
+    `;
+  } else {
+    actionsHtml = `
+      <button class="btn btn-primary btn-sm" onclick="handleStartTask('${dateStr}','${task.id}')">▶ ${liveSec > 0 ? '继续计时' : '开始计时'}</button>
+      <button class="btn btn-soft btn-sm" onclick="handleFinishTask('${dateStr}','${task.id}')">✓ 完成</button>
+    `;
+  }
+
+  if (isParentMode && task.status !== 'approved') {
+    actionsHtml += `<button class="btn btn-soft btn-sm" onclick="openTaskEditModal('${dateStr}','${task.id}')" title="家长编辑时间/排程">⚙️</button>`;
+  }
+
+  return `
+    <article class="task-card ${task.status}" style="border-left-color:${task.color};">
+      <div class="task-top">
+        <div class="task-main">
+          <div class="task-icon" style="background:${task.bg};">${esc(task.emoji)}</div>
+          <div style="min-width:0;flex:1;">
+            <div class="task-name-row">
+              <span class="task-name">${esc(task.name)}</span>
+              <span class="task-target-pill">目标 ${task.targetCount} ${esc(task.targetUnit)}</span>
+              ${statusLabels[task.status] || ''}
+            </div>
+            <div class="task-meta">
+              <span>预算 <strong>${task.budgetMinutes}分</strong></span>
+              <span>已用 <strong class="mono-time" data-live-clock="${task.id}">${formatClock(liveSec)}</strong></span>
+              ${timeStatusHtml}
+              <span>${scheduleText}</span>
+            </div>
+          </div>
+        </div>
+        <div class="task-actions">${actionsHtml}</div>
+      </div>
+
+      ${task.status === 'rework' && task.reworkNote ? `<div class="rework-note">📌 家长返工提示：${esc(task.reworkNote)}</div>` : ''}
+      ${stepUi}
+      ${homeworkUi}
+    </article>
+  `;
+}
+
+// ============================================================
+// Exact Timeline Renderer (Used in Today & Weekend Dual Planner)
+// ============================================================
+
+function renderExactTimeline(dateStr, opts = {}) {
+  const day = ensureDayRecord(appState, dateStr);
+  const dualTrack = !!opts.dualTrack;
+  const allowMoveDay = opts.moveTargetDateStr || null;
+
+  const startHour = day.isWeekend ? appState.settings.weekendStartHour : appState.settings.weekdayStartHour;
+  const endHour = day.isWeekend ? appState.settings.weekendEndHour : appState.settings.weekdayEndHour;
+  const pxPerMin = opts.compact ? 0.92 : 1.15;
+  const startMin = startHour * 60;
+  const endMin = endHour * 60;
+  const totalHeight = Math.max(360, (endMin - startMin) * pxPerMin);
+
+  // Hour lines
+  let linesHtml = '';
+  for (let h = startHour; h <= endHour; h++) {
+    const top = (h * 60 - startMin) * pxPerMin;
+    linesHtml += `
+      <div class="timeline-hour-line" style="top:${top}px;">
+        <span class="timeline-hour-label">${String(h).padStart(2, '0')}:00</span>
+      </div>
+    `;
+    if (h < endHour) {
+      const halfTop = (h * 60 + 30 - startMin) * pxPerMin;
+      linesHtml += `<div class="timeline-half-line" style="top:${halfTop}px;"></div>`;
+    }
+  }
+
+  // Current time indicator
+  let nowLineHtml = '';
+  if (dateStr === getTodayStr()) {
+    const nowMin = getNowMinutes();
+    if (nowMin >= startMin && nowMin <= endMin) {
+      const top = (nowMin - startMin) * pxPerMin;
+      nowLineHtml = `<div class="timeline-now-line" style="top:${top}px;" title="当前时刻 ${minToTime(nowMin)}"></div>`;
+    }
+  }
+
+  // Fixed Blocks
+  const fixedHtml = (day.fixedBlocks || []).map(b => {
+    const s = Math.max(startMin, timeToMin(b.start));
+    const e = Math.min(endMin, timeToMin(b.end));
+    if (e <= s) return '';
+    const top = (s - startMin) * pxPerMin;
+    const height = Math.max(24, (e - s) * pxPerMin);
+    const cls = b.type === 'play' ? 'play-block' : 'fixed';
+    return `
+      <div class="tl-block ${cls}" style="top:${top}px;height:${height}px;">
+        <div class="tl-block-header">
+          <span>${esc(b.emoji)} ${esc(b.title)} ${b.type === 'fixed' ? '🔒' : ''}</span>
+          <div class="tl-block-actions">
+            <span class="tl-block-time">${b.start}-${b.end}</span>
+            ${isParentMode ? `<button class="tl-mini-btn" onclick="deleteFixedBlock('${dateStr}','${b.id}')" title="删除">✕</button>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Planned Task Blocks (+ Actual Track when dualTrack is on)
+  const taskBlocksHtml = (day.tasks || []).map(t => {
+    let out = '';
+    if (t.scheduledStart) {
+      const s = timeToMin(t.scheduledStart);
+      const e = s + (t.budgetMinutes || 20);
+      if (e > startMin && s < endMin) {
+        const clampedS = Math.max(startMin, s);
+        const clampedE = Math.min(endMin, e);
+        const top = (clampedS - startMin) * pxPerMin;
+        const height = Math.max(24, (clampedE - clampedS) * pxPerMin);
+        const statusIcon =
+          t.status === 'approved' ? '✅' :
+          t.status === 'pending_review' ? '⏳' :
+          t.status === 'running' ? '🔵' :
+          t.status === 'rework' ? '↩️' : '';
+        out += `
+          <div class="tl-block ${dualTrack ? 'dual-track' : ''}" style="top:${top}px;height:${height}px;background:${t.bg};border-color:${t.color};color:var(--text-main);">
+            <div class="tl-block-header">
+              <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${statusIcon} ${esc(t.emoji)} ${esc(t.name)}</span>
+              <div class="tl-block-actions">
+                <span class="tl-block-time">${t.scheduledStart}-${minToTime(e)}</span>
+                ${allowMoveDay && isParentMode ? `<button class="tl-mini-btn" onclick="handleMoveTaskDay('${dateStr}','${allowMoveDay}','${t.id}')" title="挪到另一天">⇄</button>` : ''}
+                ${isParentMode ? `<button class="tl-mini-btn" onclick="openTaskEditModal('${dateStr}','${t.id}')" title="改时间">✎</button>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Actual Execution Track (right lane)
+    if (dualTrack && t.actualStartMin != null && t.elapsedSeconds > 0) {
+      const usedMin = Math.max(4, Math.round(t.elapsedSeconds / 60));
+      const aStart = t.actualStartMin;
+      const aEnd = Math.max(aStart + usedMin, t.actualEndMin || aStart + usedMin);
+      if (aEnd > startMin && aStart < endMin) {
+        const cS = Math.max(startMin, aStart);
+        const cE = Math.min(endMin, aEnd);
+        const top = (cS - startMin) * pxPerMin;
+        const height = Math.max(20, (cE - cS) * pxPerMin);
+        const delta = Math.round(t.elapsedSeconds / 60) - t.budgetMinutes;
+        const cls = delta > 0 ? 'over' : 'saved';
+        const deltaLabel = delta > 0 ? `+${delta}m` : `${delta}m`;
+        out += `
+          <div class="tl-block actual-track ${cls}" style="top:${top}px;height:${height}px;" title="实际执行：${minToTime(aStart)}-${minToTime(aEnd)}（用时 ${Math.round(t.elapsedSeconds / 60)}分）">
+            <div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              实 ${esc(t.emoji)} ${Math.round(t.elapsedSeconds / 60)}分 (${deltaLabel})
+            </div>
+          </div>
+        `;
+      }
+    }
+    return out;
+  }).join('');
+
+  return `
+    <div class="timeline-wrap">
+      <div class="timeline-canvas" style="height:${totalHeight + 24}px;">
+        ${linesHtml}
+        ${fixedHtml}
+        ${taskBlocksHtml}
+        ${nowLineHtml}
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// Tab 2: 周末双日统筹排程器（周六 + 周日）
+// ============================================================
+
+function renderWeekendTab() {
+  const { sat, sun } = getWeekendPair(weekendAnchorStr);
+  const satDay = ensureDayRecord(appState, sat);
+  const sunDay = ensureDayRecord(appState, sun);
+  const satCap = getDayCapacitySummary(appState, sat);
+  const sunCap = getDayCapacitySummary(appState, sun);
+
+  const totalWeekendBudget = satCap.totalTaskBudget + sunCap.totalTaskBudget;
+  const totalWeekendAvail = satCap.availableStudyMin + sunCap.availableStudyMin;
+  const overload = totalWeekendBudget > totalWeekendAvail;
+
+  const unscheduledSat = satDay.tasks.filter(t => !t.scheduledStart);
+  const unscheduledSun = sunDay.tasks.filter(t => !t.scheduledStart);
+
+  return `
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header" style="margin-bottom:8px;">
+        <div>
+          <div class="card-title">🗓️ 周末双日统筹排程（周六 ${sat} · 周日 ${sun}）</div>
+          <div class="card-sub">把兴趣班、户外玩耍、三餐午休先钉在时间轴上，再把周末打卡与学校作业精准排进空档</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button class="btn btn-soft btn-sm" onclick="shiftWeekend(-7)">‹ 上周末</button>
+          <button class="btn btn-soft btn-sm" onclick="resetThisWeekend()">本周末</button>
+          <button class="btn btn-soft btn-sm" onclick="shiftWeekend(7)">下周末 ›</button>
+          ${!isParentMode ? `<button class="btn btn-primary btn-sm" onclick="toggleParentMode()">🔒 解锁家长模式以排程</button>` : ''}
+        </div>
+      </div>
+
+      <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:10px 14px;border-radius:12px;background:${overload ? '#ffefef' : '#effaf4'};border:1px solid ${overload ? '#f5b8b8' : '#b8ebd0'};font-size:13.5px;font-weight:700;">
+        <span>📊 本周末总学习预估：<strong>${totalWeekendBudget} 分钟</strong>（${(totalWeekendBudget / 60).toFixed(1)} 小时）</span>
+        <span>·</span>
+        <span>可用空档总量：<strong>${totalWeekendAvail} 分钟</strong>（${(totalWeekendAvail / 60).toFixed(1)} 小时）</span>
+        <span>·</span>
+        <span style="color:${overload ? 'var(--danger)' : 'var(--success)'};">
+          ${overload ? `⚠️ 超负荷 ${totalWeekendBudget - totalWeekendAvail} 分钟，建议精简或拆分任务！` : `✅ 余量充足，还留有 ${totalWeekendAvail - totalWeekendBudget} 分钟自由与缓冲时间`}
+        </span>
+      </div>
+    </div>
+
+    <div class="weekend-grid">
+      <!-- Left: Weekend Task Pool & Quick Actions -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🧺 周末任务池与快捷操作</div>
+            <div class="card-sub">可随时拆作业到周六/周日，或一键自动填满空档</div>
+          </div>
+        </div>
+
+        ${isParentMode ? `
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+            <button class="btn btn-primary btn-sm" onclick="openAddTaskModal('${sat}')">+ 给周六加一项作业/任务</button>
+            <button class="btn btn-primary btn-sm" onclick="openAddTaskModal('${sun}')">+ 给周日加一项作业/任务</button>
+            <button class="btn btn-soft btn-sm" onclick="openAddFixedModal('${sat}')">+ 加周六兴趣班 / 玩耍块</button>
+            <button class="btn btn-soft btn-sm" onclick="openAddFixedModal('${sun}')">+ 加周日兴趣班 / 玩耍块</button>
+          </div>
+        ` : `<div class="empty-state" style="padding:12px;margin-bottom:12px;background:var(--bg-soft);border-radius:12px;">当前为孩子浏览模式，点击右上角「家长模式」即可拖拽/调配周六日排程。</div>`}
+
+        <div style="font-size:13px;font-weight:800;margin:10px 0 8px;">未排入精确时刻的任务（${unscheduledSat.length + unscheduledSun.length}）</div>
+        ${unscheduledSat.length + unscheduledSun.length === 0
+          ? `<div style="font-size:12.5px;color:var(--success);padding:10px;background:var(--success-soft);border-radius:10px;margin-bottom:12px;">🎉 太棒了！周六和周日的所有任务都已排入精确时间轴。</div>`
+          : [
+              ...unscheduledSat.map(t => renderPoolItem(sat, '周六', sun, t)),
+              ...unscheduledSun.map(t => renderPoolItem(sun, '周日', sat, t))
+            ].join('')
+        }
+
+        <div style="font-size:13px;font-weight:800;margin:14px 0 8px;">双日任务清单速览</div>
+        <div style="font-size:12px;color:var(--text-sub);margin-bottom:6px;">周六（${satDay.tasks.length}项 · 预估 ${satCap.totalTaskBudget}分 / 可用 ${satCap.availableStudyMin}分）</div>
+        ${satDay.tasks.map(t => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:8px;background:var(--bg-soft);margin-bottom:5px;font-size:12.5px;">
+            <span>${esc(t.emoji)} ${esc(t.name)} <small style="color:var(--text-muted);">${t.scheduledStart || '未排'} · ${t.budgetMinutes}m</small></span>
+            ${isParentMode ? `<button class="tl-mini-btn" onclick="handleMoveTaskDay('${sat}','${sun}','${t.id}')" title="挪到周日">→周日</button>` : ''}
+          </div>
+        `).join('')}
+
+        <div style="font-size:12px;color:var(--text-sub);margin:10px 0 6px;">周日（${sunDay.tasks.length}项 · 预估 ${sunCap.totalTaskBudget}分 / 可用 ${sunCap.availableStudyMin}分）</div>
+        ${sunDay.tasks.map(t => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:8px;background:var(--bg-soft);margin-bottom:5px;font-size:12.5px;">
+            <span>${esc(t.emoji)} ${esc(t.name)} <small style="color:var(--text-muted);">${t.scheduledStart || '未排'} · ${t.budgetMinutes}m</small></span>
+            ${isParentMode ? `<button class="tl-mini-btn" onclick="handleMoveTaskDay('${sun}','${sat}','${t.id}')" title="挪到周六">←周六</button>` : ''}
+          </div>
+        `).join('')}
+      </section>
+
+      <!-- Middle: Saturday Timeline -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🌞 周六 · ${sat}</div>
+            <div class="card-sub">学习 ${satCap.totalTaskBudget}分 / 可用 ${satCap.availableStudyMin}分 ${satCap.overloadMinutes > 0 ? `<strong style="color:var(--danger);">超${satCap.overloadMinutes}分</strong>` : ''}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-soft btn-sm" onclick="jumpToDate('${sat}')">去打卡</button>
+            ${isParentMode ? `<button class="btn btn-soft btn-sm" onclick="handleAutoPackDay('${sat}')">🪄 自动排空档</button>` : ''}
+          </div>
+        </div>
+        ${renderExactTimeline(sat, { dualTrack: false, compact: true, moveTargetDateStr: sun })}
+      </section>
+
+      <!-- Right: Sunday Timeline -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🌤️ 周日 · ${sun}</div>
+            <div class="card-sub">学习 ${sunCap.totalTaskBudget}分 / 可用 ${sunCap.availableStudyMin}分 ${sunCap.overloadMinutes > 0 ? `<strong style="color:var(--danger);">超${sunCap.overloadMinutes}分</strong>` : ''}</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-soft btn-sm" onclick="jumpToDate('${sun}')">去打卡</button>
+            ${isParentMode ? `<button class="btn btn-soft btn-sm" onclick="handleAutoPackDay('${sun}')">🪄 自动排空档</button>` : ''}
+          </div>
+        </div>
+        ${renderExactTimeline(sun, { dualTrack: false, compact: true, moveTargetDateStr: sat })}
+      </section>
+    </div>
+  `;
+}
+
+function renderPoolItem(dateStr, dayLabel, otherDateStr, task) {
+  return `
+    <div class="pool-item" style="border-left-color:${task.color};">
+      <div class="pool-item-top">
+        <span>${esc(task.emoji)} ${esc(task.name)}</span>
+        <span class="task-target-pill">${dayLabel} · ${task.budgetMinutes}分</span>
+      </div>
+      ${isParentMode ? `
+        <div class="pool-item-actions">
+          <button class="btn btn-primary btn-sm" onclick="openTaskEditModal('${dateStr}','${task.id}')">排入时刻</button>
+          <button class="btn btn-soft btn-sm" onclick="handleMoveTaskDay('${dateStr}','${otherDateStr}','${task.id}')">换到另一天</button>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+// ============================================================
+// Tab 3: 自由时间银行（可累计 + 倒计时消费 + 每日上限 + 兑换商店）
+// ============================================================
+
+function renderBankTab() {
+  const today = getTodayStr();
+  const balance = appState.bank.balanceMinutes || 0;
+  const dailyLimit = getDailyFreeLimit(appState, today);
+  const spentMinToday = Math.floor(getSpentFreeSecondsToday(appState, today) / 60);
+  const remainQuota = getRemainingDailyQuotaMinutes(appState, today);
+  const maxSpendNow = Math.min(balance, remainQuota);
+
+  return `
+    <section class="bank-hero">
+      <div>
+        <div style="font-size:14px;opacity:0.9;font-weight:700;">🪙 ${esc(appState.settings.childName)}的自由时间银行</div>
+        <div class="bank-balance">${balance} <span style="font-size:18px;font-weight:700;">分钟</span></div>
+        <div style="font-size:13px;opacity:0.92;margin-top:6px;">
+          今日自由时间额度：已用 ${spentMinToday} / ${dailyLimit} 分钟（今日还可倒计时使用 ${remainQuota} 分钟）
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${[10, 15, 20, 30].map(m => `
+            <button class="btn btn-white btn-sm" ${maxSpendNow < m || appState.activeFreeTimer ? 'disabled' : ''} onclick="handleStartFreeTime(${m})">
+              ▶ 用 ${m} 分钟
+            </button>
+          `).join('')}
+          ${maxSpendNow > 0 && !appState.activeFreeTimer ? `
+            <button class="btn btn-ghost-white btn-sm" onclick="openCustomFreeTimeModal(${maxSpendNow})">自定义时长</button>
+          ` : ''}
+        </div>
+        ${isParentMode ? `
+          <button class="btn btn-ghost-white btn-sm" onclick="openManualBankModal()">⚙️ 家长手动奖惩调整</button>
+        ` : ''}
+      </div>
+    </section>
+
+    <div class="bank-grid">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🎁 特权与实物兑换商店</div>
+            <div class="card-sub">平时高效攒下的时间，周末可以尽情兑换奖励</div>
+          </div>
+          ${isParentMode ? `<button class="btn btn-primary btn-sm" onclick="openAddRewardModal()">+ 新增奖励</button>` : ''}
+        </div>
+        <div class="reward-grid">
+          ${appState.rewards.map(r => {
+            const canAfford = balance >= r.costMinutes;
+            return `
+              <div class="reward-card">
+                <div>
+                  <div style="font-size:28px;margin-bottom:4px;">${esc(r.emoji)}</div>
+                  <div style="font-weight:800;font-size:14.5px;">${esc(r.name)}</div>
+                  <div style="font-size:12.5px;color:var(--text-sub);margin-top:3px;">需要 <strong>${r.costMinutes} 分钟</strong></div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn ${canAfford ? 'btn-success' : 'btn-soft'} btn-sm" style="flex:1;" ${!canAfford ? 'disabled' : ''} onclick="handleRedeemReward('${r.id}')">
+                    ${canAfford ? '立即兑换' : `还差 ${r.costMinutes - balance} 分`}
+                  </button>
+                  ${isParentMode ? `<button class="btn btn-soft btn-sm" onclick="deleteReward('${r.id}')">✕</button>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📒 时间银行流水账</div>
+            <div class="card-sub">每一分钟的努力与收获都清清楚楚</div>
+          </div>
+        </div>
+        <div class="ledger-list">
+          ${appState.bank.ledger.length === 0
+            ? `<div class="empty-state">还没有流水记录哦～<br/>比预算更快完成任务并经家长验收通过后，省下的时间就会自动存入这里！</div>`
+            : appState.bank.ledger.map(item => `
+              <div class="ledger-row">
+                <div>
+                  <div style="font-weight:700;">${esc(item.reason)}</div>
+                  <div style="font-size:11.5px;color:var(--text-muted);">${item.date}</div>
+                </div>
+                <div style="font-family:var(--font-mono);font-weight:800;font-size:15px;color:${item.delta >= 0 ? 'var(--success)' : 'var(--danger)'};">
+                  ${item.delta >= 0 ? '+' : ''}${item.delta} 分
+                </div>
+              </div>
+            `).join('')
+          }
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+// ============================================================
+// Tab 4: 分项耗时复盘与统计看板
+// ============================================================
+
+function renderAnalyticsTab() {
+  const { perTask, dailyTrend } = computeAnalytics(appState, analyticsRange);
+  const duoStreak = computeDuolingoStreak(appState, getTodayStr());
+  const allClearStreak = computeAllClearStreak(appState, getTodayStr());
+  const maxAvg = Math.max(30, ...perTask.map(p => Math.max(p.avgMin, p.avgBudget)));
+  const maxDailyStudy = Math.max(60, ...dailyTrend.map(d => d.totalStudyMin));
+
+  const schoolKeys = ['math', 'chinese', 'english'];
+  const schoolStats = perTask.filter(p => schoolKeys.includes(p.key));
+  const schoolTotalAvg = schoolStats.reduce((s, p) => s + p.avgMin, 0);
+
+  return `
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-header" style="margin-bottom:0;">
+        <div>
+          <div class="card-title">📊 分项完成时间摸底与提效复盘</div>
+          <div class="card-sub">看清每项打卡真实耗时，科学调整时间预算，稳步提升效率</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <div class="pill-tabs">
+            <button class="pill-tab ${analyticsRange === 7 ? 'active' : ''}" onclick="setAnalyticsRange(7)">近 7 天</button>
+            <button class="pill-tab ${analyticsRange === 14 ? 'active' : ''}" onclick="setAnalyticsRange(14)">近 14 天</button>
+            <button class="pill-tab ${analyticsRange === 30 ? 'active' : ''}" onclick="setAnalyticsRange(30)">近 30 天</button>
+          </div>
+          ${isParentMode && perTask.length > 0 ? `
+            <button class="btn btn-primary btn-sm" onclick="handleCalibrateBudgets('ALL')">🎯 一键用历史均值校准预算</button>
+          ` : ''}
+          ${perTask.length === 0 ? `
+            <button class="btn btn-soft btn-sm" onclick="handleLoadDemoData()">✨ 载入 6 天示例数据预览效果</button>
+          ` : ''}
+        </div>
+      </div>
+    </div>
+
+    <div class="summary-strip">
+      <div class="metric-box">
+        <div class="metric-label">🔥 多邻国连续打卡</div>
+        <div class="metric-value" style="color:#d95d16;">${duoStreak} <span class="metric-unit">天</span></div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">🏆 每日全勤验收连胜</div>
+        <div class="metric-value" style="color:var(--primary);">${allClearStreak} <span class="metric-unit">天</span></div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">近 ${analyticsRange} 天累计学习</div>
+        <div class="metric-value">${dailyTrend.reduce((s, d) => s + d.totalStudyMin, 0)} <span class="metric-unit">分钟</span></div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">近 ${analyticsRange} 天提效省下</div>
+        <div class="metric-value" style="color:var(--success);">+${dailyTrend.reduce((s, d) => s + d.totalSavedMin, 0)} <span class="metric-unit">分钟</span></div>
+      </div>
+    </div>
+
+    <div class="analytics-grid">
+      <!-- Per-Task Real Duration Breakdown -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">⏱️ 各分项真实完成时间统计</div>
+            <div class="card-sub">展示平均耗时、最快 / 最慢区间与预算达标率</div>
+          </div>
+        </div>
+        ${perTask.length === 0
+          ? `<div class="empty-state">还没有已完成的计时记录哦。<br/>完成今天的第一批打卡并计时后，这里会自动算出每项任务的真实耗时画像！</div>`
+          : perTask.map(item => {
+              const pct = Math.min(100, Math.round((item.avgMin / maxAvg) * 100));
+              const overBudget = item.avgMin > item.avgBudget;
+              return `
+                <div class="bar-row">
+                  <div class="bar-label-row">
+                    <span><strong>${esc(item.emoji)} ${esc(item.name)}</strong> <small style="color:var(--text-muted);">(${item.count}次)</small></span>
+                    <span>
+                      均 <strong style="color:${overBudget ? 'var(--danger)' : 'var(--success)'};">${item.avgMin}分</strong>
+                      <small style="color:var(--text-sub);"> / 预算 ${item.avgBudget}分 · 范围 ${item.minMin}~${item.maxMin}分 · 达标 ${item.onTimeRate}%</small>
+                      ${isParentMode && item.recommendedBudget !== item.avgBudget ? `<button class="tl-mini-btn" style="margin-left:4px;border:1px solid var(--border);" onclick="handleCalibrateBudgets('${item.key}')">校准为${item.recommendedBudget}分</button>` : ''}
+                    </span>
+                  </div>
+                  <div class="bar-bg">
+                    <div class="bar-fg" style="width:${pct}%;background:${item.color};"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')
+        }
+      </section>
+
+      <!-- Daily Total Study Minutes Chart -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📈 每日总学习耗时趋势</div>
+            <div class="card-sub">对比工作日与周末每天投入总时长（分钟）</div>
+          </div>
+        </div>
+        <div class="chart-columns">
+          ${dailyTrend.slice(-10).map(d => {
+            const hPct = Math.round((d.totalStudyMin / maxDailyStudy) * 100);
+            return `
+              <div class="chart-col-wrap" title="${d.dateStr}: 学习 ${d.totalStudyMin}分, 省下 ${d.totalSavedMin}分">
+                <div class="chart-col" style="height:${Math.max(4, hPct)}%;">
+                  ${d.totalStudyMin > 0 ? `<span class="chart-col-val">${d.totalStudyMin}m</span>` : ''}
+                </div>
+                <div class="chart-col-label">${d.dateStr.slice(8)}日<br/>${d.shortLabel.slice(1)}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        ${schoolStats.length > 0 ? `
+          <div style="margin-top:20px;padding-top:14px;border-top:1px dashed var(--border);">
+            <div style="font-size:13.5px;font-weight:800;margin-bottom:8px;">📚 学校作业三科耗时占比（日均合计 ${schoolTotalAvg.toFixed(1)} 分钟）</div>
+            <div style="display:flex;height:18px;border-radius:999px;overflow:hidden;background:var(--bg-soft);">
+              ${schoolStats.map(s => {
+                const share = schoolTotalAvg > 0 ? (s.avgMin / schoolTotalAvg) * 100 : 33;
+                return `<div style="width:${share}%;background:${s.color};" title="${s.name}: 均 ${s.avgMin}分 (${Math.round(share)}%)"></div>`;
+              }).join('')}
+            </div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;">
+              ${schoolStats.map(s => {
+                const share = schoolTotalAvg > 0 ? Math.round((s.avgMin / schoolTotalAvg) * 100) : 0;
+                return `<span><strong style="color:${s.color};">●</strong> ${esc(s.name)}：均 ${s.avgMin}分 (${share}%)</span>`;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
+      </section>
+    </div>
+  `;
+}
+
+// ============================================================
+// Tab 5: 家长验收台、模板编辑与设置（需解锁）
+// ============================================================
+
+function renderParentTab(pendingList) {
+  if (!isParentMode) {
+    return `
+      <div class="card" style="text-align:center;padding:42px 20px;">
+        <div style="font-size:44px;margin-bottom:10px;">🔒</div>
+        <div style="font-size:19px;font-weight:800;margin-bottom:6px;">家长验收台与规划设置受密码保护</div>
+        <div style="color:var(--text-sub);margin-bottom:18px;">
+          防止小朋友自己点击「验收通过」或修改时间预算（初始 PIN：<code>1234</code>，解锁后可随时修改或切换为算术锁）
+        </div>
+        <button class="btn btn-primary btn-lg" onclick="toggleParentMode()">🔓 输入家长密码解锁</button>
+      </div>
+    `;
+  }
+
+  const tplList = appState.templates[templateEditScope] || [];
+  const fixedList = appState.fixedTemplates[fixedEditScope] || [];
+
+  return `
+    <div class="parent-grid">
+      <!-- 1. Pending Review Queue -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">✅ 待家长验收任务（${pendingList.length}）</div>
+            <div class="card-sub">检查质量合格点「通过」正式入账自由时间；敷衍了事点「打回」返工继续计时</div>
+          </div>
+        </div>
+        ${pendingList.length === 0
+          ? `<div class="empty-state">目前没有待验收的任务啦 ✨</div>`
+          : pendingList.map(({ dateStr, task }) => {
+              const usedMin = Math.round((task.elapsedSeconds || 0) / 60);
+              const potential = calculatePotentialSavedMinutes(task);
+              return `
+                <div class="review-card">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+                    <div>
+                      <div style="font-weight:800;font-size:15px;">${esc(task.emoji)} ${esc(task.name)} <small style="color:var(--text-sub);font-weight:600;">(${dateStr})</small></div>
+                      <div style="font-size:13px;color:var(--text-sub);margin-top:4px;">
+                        预算 <strong>${task.budgetMinutes}分</strong> · 实际用时 <strong>${formatClock(task.elapsedSeconds || 0)}</strong>（约 ${usedMin} 分）
+                        ${task.elapsedSeconds === 0
+                          ? `<span style="color:var(--danger);font-weight:700;"> · ⚠️ 未开计时器（可先点补录耗时）</span>`
+                          : potential > 0
+                            ? `<span style="color:var(--success);font-weight:700;"> · 通过后入账 +${potential} 分钟</span>`
+                            : `<span style="color:var(--warning);font-weight:700;"> · 未省下时间（正常打卡通过）</span>`
+                        }
+                      </div>
+                      ${task.subtasks && task.subtasks.length ? `
+                        <div style="font-size:12px;color:var(--text-sub);margin-top:4px;">
+                          作业明细：${task.subtasks.map(s => `${s.done ? '☑' : '☐'} ${esc(s.text)}`).join(' · ')}
+                        </div>
+                      ` : ''}
+                    </div>
+                    <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                      <button class="btn btn-success btn-sm" onclick="handleApproveTask('${dateStr}','${task.id}')">✅ 验收通过</button>
+                      <button class="btn btn-danger btn-sm" onclick="openRejectModal('${dateStr}','${task.id}')">↩️ 打回返工</button>
+                      <button class="btn btn-soft btn-sm" onclick="openTaskEditModal('${dateStr}','${task.id}')">补录/改耗时</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')
+        }
+      </section>
+
+      <!-- 2. Parent Security, Limits & Local Backup -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">⚙️ 家长规则、密码锁与本地备份</div>
+            <div class="card-sub">全部数据存储在当前设备本地（localStorage + IndexedDB 双保险），支持 JSON 一键备份</div>
+          </div>
+        </div>
+        ${typeof pwaState !== 'undefined' ? `
+          <div class="pwa-status-pills">
+            <span class="pwa-pill ${pwaState.isStandalone ? 'ok' : ''}">
+              ${pwaState.isStandalone ? '✅ 已作为 iPad 桌面独立 App 运行' : '🌐 浏览器模式（可添加到主屏幕）'}
+            </span>
+            <span class="pwa-pill ${pwaState.swReady ? 'ok' : ''}">
+              ${pwaState.swReady ? '✈️ 离线缓存已就绪（断网可用）' : 'ℹ️ 离线缓存需 HTTPS 环境生效'}
+            </span>
+            <span class="pwa-pill ${pwaState.idbReady ? 'ok' : ''}">
+              ${pwaState.idbReady ? '🛡️ 本地双保险存储已开启' : '💾 本地存储运行中'}
+            </span>
+          </div>
+        ` : ''}
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">孩子昵称</label>
+            <input class="input-field" id="set_child_name" value="${esc(appState.settings.childName)}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">解锁方式</label>
+            <select class="input-field" id="set_lock_type">
+              <option value="pin" ${appState.settings.lockType === 'pin' ? 'selected' : ''}>4 位 PIN 密码锁</option>
+              <option value="math" ${appState.settings.lockType === 'math' ? 'selected' : ''}>随机两位数乘法算术锁</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">家长 PIN 密码（4位数字）</label>
+            <input class="input-field" id="set_pin" maxlength="4" value="${esc(appState.settings.parentPin)}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">自由时间每日上限（平日 / 周末 分钟）</label>
+            <div style="display:flex;gap:8px;">
+              <input class="input-field" type="number" id="set_limit_wd" value="${appState.settings.dailyFreeLimitWeekday}" />
+              <input class="input-field" type="number" id="set_limit_wk" value="${appState.settings.dailyFreeLimitWeekend}" />
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+          <button class="btn btn-primary btn-sm" onclick="saveParentSettings()">💾 保存设置</button>
+          <button class="btn btn-soft btn-sm" onclick="exportBackupJson()">📤 导出 JSON 备份</button>
+          <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+            📥 导入恢复备份
+            <input type="file" accept=".json" style="display:none;" onchange="importBackupJson(event)" />
+          </label>
+          <button class="btn btn-soft btn-sm" onclick="handleLoadDemoData()">✨ 加载体验数据</button>
+          <button class="btn btn-danger btn-sm" onclick="handleResetAllData()">🗑️ 清空重来</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- 3. Weekday vs Weekend Task Templates -->
+    <section class="card" style="margin-top:18px;">
+      <div class="card-header">
+        <div>
+          <div class="card-title">📋 工作日 / 周末任务模板管理</div>
+          <div class="card-sub">独立设置平日和周末的目标数量、预算时长与默认排程起点（修改后新日期自动生效，也可一键同步到今天）</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <div class="pill-tabs">
+            <button class="pill-tab ${templateEditScope === 'weekday' ? 'active' : ''}" onclick="setTemplateScope('weekday')">工作日模板</button>
+            <button class="pill-tab ${templateEditScope === 'weekend' ? 'active' : ''}" onclick="setTemplateScope('weekend')">周末模板</button>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openAddTemplateModal('${templateEditScope}')">+ 新增模板任务</button>
+          <button class="btn btn-soft btn-sm" onclick="syncTemplateToDate('${currentDateStr}')">🔄 应用到当前日期</button>
+        </div>
+      </div>
+
+      <div style="font-size:12px;color:var(--text-muted);display:grid;grid-template-columns:36px 1.2fr 1fr 78px 66px 40px;gap:8px;padding-bottom:6px;border-bottom:1.5px solid var(--border);font-weight:700;">
+        <span>图标</span><span>任务名称</span><span class="hide-sm">目标数量</span><span>默认时刻</span><span>预算(分)</span><span>操作</span>
+      </div>
+      ${tplList.map(tpl => `
+        <div class="template-row">
+          <span style="font-size:19px;">${esc(tpl.emoji)}</span>
+          <strong>${esc(tpl.name)}</strong>
+          <div class="hide-sm" style="display:flex;gap:4px;align-items:center;">
+            <input class="input-sm" style="width:60px;" type="number" min="1" value="${tpl.targetCount}" onchange="updateTemplateField('${templateEditScope}','${tpl.id}','targetCount',Number(this.value))" />
+            <span>${esc(tpl.targetUnit)}</span>
+          </div>
+          <input class="input-sm" type="time" value="${tpl.defaultStart || ''}" onchange="updateTemplateField('${templateEditScope}','${tpl.id}','defaultStart',this.value)" />
+          <input class="input-sm" type="number" min="5" max="180" value="${tpl.budgetMinutes}" onchange="updateTemplateField('${templateEditScope}','${tpl.id}','budgetMinutes',Number(this.value))" />
+          <button class="btn btn-soft btn-sm" onclick="deleteTemplateItem('${templateEditScope}','${tpl.id}')" title="删除">✕</button>
+        </div>
+      `).join('')}
+    </section>
+
+    <!-- 4. Recurring Fixed Schedules (Interest classes / Meals / Outdoor Play) -->
+    <section class="card" style="margin-top:18px;">
+      <div class="card-header">
+        <div>
+          <div class="card-title">📌 每周常驻固定日程模板（兴趣班 / 三餐 / 户外玩耍）</div>
+          <div class="card-sub">一次设好，每周自动带入精确时间轴，顺延排程时会自动绕过</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <div class="pill-tabs">
+            <button class="pill-tab ${fixedEditScope === 'weekday' ? 'active' : ''}" onclick="setFixedScope('weekday')">工作日</button>
+            <button class="pill-tab ${fixedEditScope === 'saturday' ? 'active' : ''}" onclick="setFixedScope('saturday')">每周六</button>
+            <button class="pill-tab ${fixedEditScope === 'sunday' ? 'active' : ''}" onclick="setFixedScope('sunday')">每周日</button>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openAddFixedTemplateModal('${fixedEditScope}')">+ 添加常驻日程</button>
+        </div>
+      </div>
+
+      ${fixedList.length === 0
+        ? `<div class="empty-state">暂无常驻日程</div>`
+        : fixedList.map(fx => `
+          <div class="ledger-row" style="margin-bottom:8px;">
+            <div>
+              <strong>${esc(fx.emoji)} ${esc(fx.title)}</strong>
+              <span class="task-target-pill" style="margin-left:6px;">${fx.type === 'play' ? '玩耍休闲' : '固定不可移动'}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="mono-time">${fx.start} - ${fx.end}</span>
+              <button class="btn btn-soft btn-sm" onclick="deleteFixedTemplate('${fixedEditScope}','${fx.id}')">删除</button>
+            </div>
+          </div>
+        `).join('')
+      }
+    </section>
+  `;
+}
+
+// ============================================================
+// Modals
+// ============================================================
+
+function renderModal() {
+  if (!activeModal) return '';
+  let content = '';
+
+  if (activeModal.type === 'parent_unlock') {
+    if (appState.settings.lockType === 'math' && mathChallenge) {
+      content = `
+        <div class="modal-title">🔒 家长算术锁验证</div>
+        <p style="font-size:13.5px;color:var(--text-sub);margin-bottom:14px;">请算出下面算式的答案以进入家长模式：</p>
+        <div style="text-align:center;font-size:28px;font-weight:900;font-family:var(--font-mono);margin:14px 0;">
+          ${mathChallenge.a} × ${mathChallenge.b} = ?
+        </div>
+        <input class="input-field" id="math_answer_input" type="number" placeholder="输入结果" autofocus onkeydown="if(event.key==='Enter')submitMathUnlock()" />
+        <div class="modal-footer">
+          <button class="btn btn-soft" onclick="closeModal()">取消</button>
+          <button class="btn btn-primary" onclick="submitMathUnlock()">解锁</button>
+        </div>
+      `;
+    } else {
+      content = `
+        <div class="modal-title" style="text-align:center;">🔒 输入家长 4 位 PIN 密码</div>
+        <p style="font-size:12.5px;color:var(--text-sub);text-align:center;">
+          ${appState.settings.parentPin === '1234' ? '初始默认密码为 1234，解锁后可在设置里修改' : '请输入您设置的 4 位家长密码'}
+        </p>
+        <div class="pin-dots">
+          ${[0, 1, 2, 3].map(i => `<div class="pin-dot ${pinInputBuffer.length > i ? 'filled' : ''}"></div>`).join('')}
+        </div>
+        <div class="pin-pad">
+          ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="pin-key" onclick="pressPinKey('${n}')">${n}</button>`).join('')}
+          <button class="pin-key" style="font-size:14px;" onclick="closeModal()">取消</button>
+          <button class="pin-key" onclick="pressPinKey('0')">0</button>
+          <button class="pin-key" style="font-size:15px;" onclick="backspacePinKey()">⌫</button>
+        </div>
+      `;
+    }
+  } else if (activeModal.type === 'reject_rework') {
+    const presets = ['字迹需要写工整再检查一遍', '还有错题没订正完哦', '阅读/背诵需要出声认真读', '漏了一部分内容，再补完整'];
+    content = `
+      <div class="modal-title">↩️ 打回返工（继续累加耗时）</div>
+      <p style="font-size:13px;color:var(--text-sub);margin-bottom:12px;">返工后孩子重新点「继续计时」，返工耗时会自动累加到这项任务里，帮助孩子养成“一次做好更省时间”的习惯。</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+        ${presets.map(p => `<button class="step-dot" onclick="document.getElementById('rework_reason_in').value='${p}'">${p}</button>`).join('')}
+      </div>
+      <div class="form-group">
+        <label class="form-label">给孩子的返工说明</label>
+        <input class="input-field" id="rework_reason_in" placeholder="写一句温和具体的改进要求..." />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-soft" onclick="closeModal()">取消</button>
+        <button class="btn btn-danger" onclick="submitRejectRework()">确认打回</button>
+      </div>
+    `;
+  } else if (activeModal.type === 'edit_task') {
+    const day = ensureDayRecord(appState, activeModal.dateStr);
+    const task = day.tasks.find(t => t.id === activeModal.taskId);
+    if (task) {
+      content = `
+        <div class="modal-title">⚙️ 调整任务排程与耗时 · ${esc(task.name)}</div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">计划开始时刻（精确时间轴）</label>
+            <input class="input-field" type="time" id="edit_task_start" value="${task.scheduledStart || ''}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">目标预算（分钟）</label>
+            <input class="input-field" type="number" min="5" max="180" id="edit_task_budget" value="${task.budgetMinutes}" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">实际已用耗时补录/微调（分钟）</label>
+          <input class="input-field" type="number" min="0" max="300" id="edit_task_elapsed" value="${Math.round((task.elapsedSeconds || 0) / 60)}" />
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;">
+          <button class="btn btn-danger btn-sm" onclick="deleteTaskFromDay('${activeModal.dateStr}','${task.id}')">删除此日任务</button>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-soft" onclick="closeModal()">取消</button>
+            <button class="btn btn-primary" onclick="submitTaskEdit()">保存修改</button>
+          </div>
+        </div>
+      `;
+    }
+  } else if (activeModal.type === 'add_task') {
+    content = `
+      <div class="modal-title">➕ 给 ${activeModal.dateStr} 添加任务</div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">任务名称</label>
+          <input class="input-field" id="new_task_name" placeholder="例如：周末奥数思维卷" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">图标 Emoji</label>
+          <input class="input-field" id="new_task_emoji" value="📚" />
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">预算耗时（分钟）</label>
+          <input class="input-field" type="number" id="new_task_budget" value="30" min="5" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">排程时刻（留空则进待排池）</label>
+          <input class="input-field" type="time" id="new_task_start" />
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">目标数量</label>
+          <input class="input-field" type="number" id="new_task_count" value="1" min="1" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">单位</label>
+          <input class="input-field" id="new_task_unit" value="项" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-soft" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="submitAddTask()">添加</button>
+      </div>
+    `;
+  } else if (activeModal.type === 'add_fixed') {
+    content = `
+      <div class="modal-title">📌 添加${activeModal.isTemplate ? '每周常驻' : activeModal.dateStr}固定日程块</div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">日程名称（兴趣班/玩耍/三餐）</label>
+          <input class="input-field" id="fx_title" placeholder="例如：游泳课 / 钢琴课 / 户外骑行" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">图标</label>
+          <input class="input-field" id="fx_emoji" value="🏊" />
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">开始时刻</label>
+          <input class="input-field" type="time" id="fx_start" value="10:00" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">结束时刻</label>
+          <input class="input-field" type="time" id="fx_end" value="11:30" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">类型</label>
+        <select class="input-field" id="fx_type">
+          <option value="fixed">🔒 固定不可移动（兴趣班/三餐/午休，顺延会自动绕过）</option>
+          <option value="play">⚽ 户外/玩耍休闲块（同样保护不被作业挤占）</option>
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-soft" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="submitAddFixed()">确认添加</button>
+      </div>
+    `;
+  } else if (activeModal.type === 'add_template') {
+    content = `
+      <div class="modal-title">➕ 新增${activeModal.scope === 'weekend' ? '周末' : '工作日'}模板任务</div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">任务名称</label>
+          <input class="input-field" id="tpl_name" placeholder="例如：跳绳 / 编程练习" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">图标</label>
+          <input class="input-field" id="tpl_emoji" value="⭐" />
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">目标数量</label>
+          <input class="input-field" type="number" id="tpl_count" value="1" min="1" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">单位</label>
+          <input class="input-field" id="tpl_unit" value="项" />
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">默认预算（分钟）</label>
+          <input class="input-field" type="number" id="tpl_budget" value="20" min="5" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">默认排程时刻</label>
+          <input class="input-field" type="time" id="tpl_start" value="16:00" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-soft" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="submitAddTemplate()">添加到模板</button>
+      </div>
+    `;
+  } else if (activeModal.type === 'custom_free_time') {
+    content = `
+      <div class="modal-title">🎮 开始自由时间倒计时</div>
+      <div class="form-group">
+        <label class="form-label">计划使用多少分钟？（当前最多可用 ${activeModal.maxAllowed} 分钟）</label>
+        <input class="input-field" type="number" id="custom_free_min" min="1" max="${activeModal.maxAllowed}" value="${Math.min(20, activeModal.maxAllowed)}" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-soft" onclick="closeModal()">取消</button>
+        <button class="btn btn-success" onclick="submitCustomFreeTime()">开始倒计时</button>
+      </div>
+    `;
+  } else if (activeModal.type === 'manual_bank') {
+    content = `
+      <div class="modal-title">⚙️ 家长手动调整时间银行</div>
+      <div class="form-group">
+        <label class="form-label">增减分钟数（正数为额外奖励，负数为扣除）</label>
+        <input class="input-field" type="number" id="mb_delta" value="10" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">原因说明</label>
+        <input class="input-field" id="mb_reason" placeholder="例如：今天主动整理书桌额外奖励" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-soft" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="submitManualBank()">确认入账</button>
+      </div>
+    `;
+  } else if (activeModal.type === 'add_reward') {
+    content = `
+      <div class="modal-title">🎁 新增特权/实物兑换奖励</div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">奖励名称</label>
+          <input class="input-field" id="rw_name" placeholder="例如：周末选一部家庭电影" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">图标</label>
+          <input class="input-field" id="rw_emoji" value="🎬" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">需要消耗的自由时间（分钟）</label>
+        <input class="input-field" type="number" id="rw_cost" value="45" min="5" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-soft" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="submitAddReward()">添加奖励</button>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+      <div class="modal-card">${content}</div>
+    </div>
+  `;
+}
+
+// ============================================================
+// Event Handlers
+// ============================================================
+
+function closeModal() {
+  activeModal = null;
+  pinInputBuffer = '';
+  render();
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  render();
+}
+
+function shiftCurrentDate(delta) {
+  currentDateStr = addDays(currentDateStr, delta);
+  render();
+}
+
+function goToday() {
+  currentDateStr = getTodayStr();
+  render();
+}
+
+function jumpToDate(dateStr) {
+  currentDateStr = dateStr;
+  activeTab = 'today';
+  render();
+}
+
+function toggleParentMode() {
+  if (isParentMode) {
+    isParentMode = false;
+    showToast('已切换回孩子专注模式');
+    render();
+  } else {
+    requireParentMode(() => {
+      isParentMode = true;
+      showToast('已进入家长模式');
+      render();
+    });
+  }
+}
+
+function pressPinKey(digit) {
+  if (pinInputBuffer.length >= 4) return;
+  pinInputBuffer += digit;
+  if (pinInputBuffer.length === 4) {
+    if (pinInputBuffer === appState.settings.parentPin) {
+      const cb = activeModal && activeModal.onSuccess;
+      activeModal = null;
+      pinInputBuffer = '';
+      isParentMode = true;
+      if (cb) cb();
+      else render();
+    } else {
+      pinInputBuffer = '';
+      showToast('密码不对哦，请重试');
+      render();
+    }
+  } else {
+    render();
+  }
+}
+
+function backspacePinKey() {
+  pinInputBuffer = pinInputBuffer.slice(0, -1);
+  render();
+}
+
+function submitMathUnlock() {
+  const inp = document.getElementById('math_answer_input');
+  const val = Number(inp && inp.value);
+  if (mathChallenge && val === mathChallenge.answer) {
+    const cb = activeModal && activeModal.onSuccess;
+    activeModal = null;
+    isParentMode = true;
+    if (cb) cb();
+    else render();
+  } else {
+    showToast('算错啦，再算一遍哦');
+  }
+}
+
+// Task Timer & Progress Actions
+function handleStartTask(dateStr, taskId) {
+  startTaskTimer(appState, dateStr, taskId);
+  if (typeof syncWakeLock === 'function') syncWakeLock();
+  showToast('⏱️ 专注计时开始，已开启防息屏，加油！');
+  render();
+}
+
+function handlePauseTask(dateStr, taskId) {
+  pauseTaskTimer(appState, dateStr, taskId);
+  if (typeof syncWakeLock === 'function') syncWakeLock();
+  showToast('⏸ 已暂停计时，耗时已自动保存');
+  render();
+}
+
+function handleFinishTask(dateStr, taskId) {
+  const { task, shiftSuggestion } = finishTaskForReview(appState, dateStr, taskId);
+  if (typeof syncWakeLock === 'function') syncWakeLock();
+  if (!task) return;
+  pendingShiftSuggestion = shiftSuggestion;
+  const pot = calculatePotentialSavedMinutes(task);
+  if (task.elapsedSeconds === 0) {
+    showToast(`已提交「${task.name}」待验收（未记录计时，家长可补录耗时）`);
+  } else if (pot > 0) {
+    showToast(`🎉 太棒了！比预算快了 ${pot} 分钟，家长验收通过后入账！`);
+  } else {
+    showToast(`🎉 「${task.name}」已完成并停表，等待家长验收！`);
+  }
+  render();
+}
+
+function handleResumeFromPending(dateStr, taskId) {
+  const day = ensureDayRecord(appState, dateStr);
+  const task = day.tasks.find(t => t.id === taskId);
+  if (!task) return;
+  task.status = 'paused';
+  saveState(appState);
+  showToast('已退回待继续状态，可继续计时补充');
+  render();
+}
+
+function handleApproveTask(dateStr, taskId) {
+  requireParentMode(() => {
+    const { savedMinutes } = approveTask(appState, dateStr, taskId);
+    fireConfetti();
+    if (typeof playGentleChime === 'function') playGentleChime('success');
+    if (savedMinutes > 0) {
+      showToast(`✅ 验收通过！省下的 +${savedMinutes} 分钟已存入自由时间银行 🪙`);
+    } else {
+      showToast('✅ 验收通过！今天又向全勤迈进一步！');
+    }
+    render();
+  });
+}
+
+function openRejectModal(dateStr, taskId) {
+  requireParentMode(() => {
+    activeModal = { type: 'reject_rework', dateStr, taskId };
+    render();
+  });
+}
+
+function submitRejectRework() {
+  if (!activeModal) return;
+  const reason = document.getElementById('rework_reason_in')?.value || '';
+  rejectTaskForRework(appState, activeModal.dateStr, activeModal.taskId, reason);
+  activeModal = null;
+  showToast('已打回返工，孩子重新计时将继续累计耗时');
+  render();
+}
+
+function setTaskProgress(dateStr, taskId, val) {
+  const day = ensureDayRecord(appState, dateStr);
+  const task = day.tasks.find(t => t.id === taskId);
+  if (!task) return;
+  task.progressCount = Math.max(0, Math.min(task.targetCount, val));
+  saveState(appState);
+  render();
+}
+
+function incrementTaskProgress(dateStr, taskId, delta) {
+  const day = ensureDayRecord(appState, dateStr);
+  const task = day.tasks.find(t => t.id === taskId);
+  if (!task) return;
+  task.progressCount = Math.max(0, Math.min(task.targetCount, (task.progressCount || 0) + delta));
+  saveState(appState);
+  render();
+}
+
+function addSubtask(dateStr, taskId) {
+  const inp = document.getElementById(`sub_in_${taskId}`);
+  const text = (inp && inp.value || '').trim();
+  if (!text) return;
+  const day = ensureDayRecord(appState, dateStr);
+  const task = day.tasks.find(t => t.id === taskId);
+  if (!task) return;
+  task.subtasks = task.subtasks || [];
+  task.subtasks.push({ id: uid('st'), text, done: false });
+  saveState(appState);
+  render();
+}
+
+function toggleSubtask(dateStr, taskId, stId) {
+  const day = ensureDayRecord(appState, dateStr);
+  const task = day.tasks.find(t => t.id === taskId);
+  const st = task && task.subtasks && task.subtasks.find(s => s.id === stId);
+  if (!st) return;
+  st.done = !st.done;
+  saveState(appState);
+  render();
+}
+
+function deleteSubtask(dateStr, taskId, stId) {
+  const day = ensureDayRecord(appState, dateStr);
+  const task = day.tasks.find(t => t.id === taskId);
+  if (!task || !task.subtasks) return;
+  task.subtasks = task.subtasks.filter(s => s.id !== stId);
+  saveState(appState);
+  render();
+}
+
+// Timeline & Weekend Planner Actions
+function applySmartShift() {
+  if (!pendingShiftSuggestion) return;
+  const { dateStr, anchorMin, fromTaskId } = pendingShiftSuggestion;
+  const moved = smartShiftSubsequentBlocks(appState, dateStr, anchorMin, fromTaskId);
+  pendingShiftSuggestion = null;
+  showToast(`⚡ 已智能顺排后续 ${moved} 项任务，并自动绕过固定日程`);
+  render();
+}
+
+function dismissShiftBanner() {
+  pendingShiftSuggestion = null;
+  render();
+}
+
+function handleManualSmartShift(dateStr) {
+  const anchor = dateStr === getTodayStr() ? getNowMinutes() : (isWeekend(dateStr) ? appState.settings.weekendStartHour * 60 : appState.settings.weekdayStartHour * 60);
+  const moved = smartShiftSubsequentBlocks(appState, dateStr, anchor, null);
+  showToast(moved > 0 ? `⚡ 已按当前时刻顺排 ${moved} 项剩余任务（自动绕过固定块）` : '当前排程无需顺延调整');
+  render();
+}
+
+function handleAutoPackDay(dateStr) {
+  const placed = autoPackDayTasks(appState, dateStr);
+  showToast(placed > 0 ? `🪄 已自动将 ${placed} 项任务排入空闲时刻` : '所有任务都已有排程，或当天空闲时间不足');
+  render();
+}
+
+function handleMoveTaskDay(fromDateStr, toDateStr, taskId) {
+  moveTaskBetweenDays(appState, fromDateStr, toDateStr, taskId);
+  showToast(`已将任务调配至 ${toDateStr} (${getChineseWeekday(toDateStr)})`);
+  render();
+}
+
+function shiftWeekend(deltaDays) {
+  weekendAnchorStr = addDays(weekendAnchorStr, deltaDays);
+  render();
+}
+
+function resetThisWeekend() {
+  weekendAnchorStr = getTodayStr();
+  render();
+}
+
+function openTaskEditModal(dateStr, taskId) {
+  requireParentMode(() => {
+    activeModal = { type: 'edit_task', dateStr, taskId };
+    render();
+  });
+}
+
+function submitTaskEdit() {
+  if (!activeModal) return;
+  const { dateStr, taskId } = activeModal;
+  const day = ensureDayRecord(appState, dateStr);
+  const task = day.tasks.find(t => t.id === taskId);
+  if (!task) return;
+  const startVal = document.getElementById('edit_task_start')?.value || '';
+  const budgetVal = Number(document.getElementById('edit_task_budget')?.value);
+  const elapsedVal = Number(document.getElementById('edit_task_elapsed')?.value);
+  task.scheduledStart = startVal || null;
+  manualAdjustTaskTime(appState, dateStr, taskId, elapsedVal, budgetVal);
+  activeModal = null;
+  showToast('已更新任务排程与耗时');
+  render();
+}
+
+function deleteTaskFromDay(dateStr, taskId) {
+  const day = ensureDayRecord(appState, dateStr);
+  if (appState.activeTimer && appState.activeTimer.dateStr === dateStr && appState.activeTimer.taskId === taskId) {
+    pauseAnyActiveTimer(appState);
+  }
+  day.tasks = day.tasks.filter(t => t.id !== taskId);
+  saveState(appState);
+  activeModal = null;
+  showToast('已删除该项任务');
+  render();
+}
+
+function openAddTaskModal(dateStr) {
+  requireParentMode(() => {
+    activeModal = { type: 'add_task', dateStr };
+    render();
+  });
+}
+
+function submitAddTask() {
+  if (!activeModal) return;
+  const name = (document.getElementById('new_task_name')?.value || '').trim();
+  if (!name) { showToast('请输入任务名称'); return; }
+  const emoji = (document.getElementById('new_task_emoji')?.value || '📚').trim();
+  const budget = Math.max(5, Number(document.getElementById('new_task_budget')?.value) || 25);
+  const start = document.getElementById('new_task_start')?.value || null;
+  const count = Math.max(1, Number(document.getElementById('new_task_count')?.value) || 1);
+  const unit = (document.getElementById('new_task_unit')?.value || '项').trim();
+
+  const day = ensureDayRecord(appState, activeModal.dateStr);
+  day.tasks.push({
+    id: uid('tsk'),
+    templateId: null,
+    key: 'custom_' + name,
+    name,
+    emoji,
+    category: 'custom',
+    targetCount: count,
+    targetUnit: unit,
+    stepIncrements: count > 5 ? [Math.max(1, Math.round(count / 5))] : [1],
+    progressCount: 0,
+    budgetMinutes: budget,
+    elapsedSeconds: 0,
+    status: 'todo',
+    allowSubtasks: true,
+    note: '',
+    subtasks: [],
+    isStreakAnchor: false,
+    color: SUBJECT_PALETTE.custom.color,
+    bg: SUBJECT_PALETTE.custom.bg,
+    scheduledStart: start,
+    actualStartMin: null,
+    actualEndMin: null,
+    sessions: [],
+    reworkCount: 0,
+    reworkNote: '',
+    creditedMinutes: 0,
+    approvedAt: null
+  });
+  saveState(appState);
+  activeModal = null;
+  showToast(`已添加「${name}」`);
+  render();
+}
+
+function openAddFixedModal(dateStr) {
+  requireParentMode(() => {
+    activeModal = { type: 'add_fixed', dateStr, isTemplate: false };
+    render();
+  });
+}
+
+function openAddFixedTemplateModal(scope) {
+  requireParentMode(() => {
+    activeModal = { type: 'add_fixed', scope, isTemplate: true };
+    render();
+  });
+}
+
+function submitAddFixed() {
+  if (!activeModal) return;
+  const title = (document.getElementById('fx_title')?.value || '').trim();
+  const emoji = (document.getElementById('fx_emoji')?.value || '📌').trim();
+  const start = document.getElementById('fx_start')?.value;
+  const end = document.getElementById('fx_end')?.value;
+  const type = document.getElementById('fx_type')?.value || 'fixed';
+
+  if (!title || !start || !end || timeToMin(end) <= timeToMin(start)) {
+    showToast('请填写名称，并确保结束时刻晚于开始时刻');
+    return;
+  }
+
+  const block = { id: uid('fx'), title, emoji, start, end, type };
+  if (activeModal.isTemplate) {
+    appState.fixedTemplates[activeModal.scope] = appState.fixedTemplates[activeModal.scope] || [];
+    appState.fixedTemplates[activeModal.scope].push(block);
+    showToast('已添加到每周常驻日程模板');
+  } else {
+    const day = ensureDayRecord(appState, activeModal.dateStr);
+    day.fixedBlocks.push(block);
+    showToast(`已添加到 ${activeModal.dateStr} 时间轴`);
+  }
+  saveState(appState);
+  activeModal = null;
+  render();
+}
+
+function deleteFixedBlock(dateStr, blockId) {
+  requireParentMode(() => {
+    const day = ensureDayRecord(appState, dateStr);
+    day.fixedBlocks = day.fixedBlocks.filter(b => b.id !== blockId);
+    saveState(appState);
+    showToast('已移除该日程块');
+    render();
+  });
+}
+
+function deleteFixedTemplate(scope, blockId) {
+  appState.fixedTemplates[scope] = (appState.fixedTemplates[scope] || []).filter(b => b.id !== blockId);
+  saveState(appState);
+  showToast('已删除该常驻日程');
+  render();
+}
+
+// Bank & Rewards Actions
+function handleStartFreeTime(minutes) {
+  const res = startFreeTimeTimer(appState, getTodayStr(), minutes);
+  if (!res.ok) {
+    showToast(res.error);
+    return;
+  }
+  if (typeof syncWakeLock === 'function') syncWakeLock();
+  showToast(`🎮 自由时间 ${res.plannedMinutes} 分钟倒计时开始！`);
+  render();
+}
+
+function openCustomFreeTimeModal(maxAllowed) {
+  activeModal = { type: 'custom_free_time', maxAllowed };
+  render();
+}
+
+function submitCustomFreeTime() {
+  const mins = Number(document.getElementById('custom_free_min')?.value);
+  activeModal = null;
+  handleStartFreeTime(mins);
+}
+
+function handleStopFreeTime() {
+  const { usedMinutes } = stopFreeTimeTimer(appState);
+  if (typeof syncWakeLock === 'function') syncWakeLock();
+  showToast(usedMinutes > 0 ? `已结束自由时间，本次消耗 ${usedMinutes} 分钟` : '已结束自由时间（不足半分钟未扣费）');
+  render();
+}
+
+function handleRedeemReward(rewardId) {
+  const res = redeemReward(appState, getTodayStr(), rewardId);
+  if (!res.ok) {
+    showToast(res.error);
+    return;
+  }
+  fireConfetti();
+  showToast(`🎁 兑换成功：${res.reward.emoji} ${res.reward.name}！`);
+  render();
+}
+
+function openManualBankModal() {
+  activeModal = { type: 'manual_bank' };
+  render();
+}
+
+function submitManualBank() {
+  const delta = Number(document.getElementById('mb_delta')?.value);
+  const reason = (document.getElementById('mb_reason')?.value || '').trim() || (delta >= 0 ? '家长特别奖励' : '家长复盘扣除');
+  if (!delta) { showToast('请输入非零分钟数'); return; }
+  addBankEntry(appState, getTodayStr(), delta, reason, 'adjust');
+  saveState(appState);
+  activeModal = null;
+  showToast(`已调整时间银行 ${delta > 0 ? '+' : ''}${delta} 分钟`);
+  render();
+}
+
+function openAddRewardModal() {
+  activeModal = { type: 'add_reward' };
+  render();
+}
+
+function submitAddReward() {
+  const name = (document.getElementById('rw_name')?.value || '').trim();
+  const emoji = (document.getElementById('rw_emoji')?.value || '🎁').trim();
+  const cost = Math.max(5, Number(document.getElementById('rw_cost')?.value) || 30);
+  if (!name) { showToast('请填写奖励名称'); return; }
+  appState.rewards.push({ id: uid('rw'), emoji, name, costMinutes: cost });
+  saveState(appState);
+  activeModal = null;
+  showToast('已添加新奖励');
+  render();
+}
+
+function deleteReward(id) {
+  appState.rewards = appState.rewards.filter(r => r.id !== id);
+  saveState(appState);
+  render();
+}
+
+// Analytics & Template Actions
+function setAnalyticsRange(days) {
+  analyticsRange = days;
+  render();
+}
+
+function handleCalibrateBudgets(keyOrAll) {
+  const count = calibrateBudgetsFromHistory(appState, keyOrAll, analyticsRange);
+  showToast(`🎯 已用真实历史均值更新 ${count} 条模板预算时间！`);
+  render();
+}
+
+function setTemplateScope(scope) {
+  templateEditScope = scope;
+  render();
+}
+
+function setFixedScope(scope) {
+  fixedEditScope = scope;
+  render();
+}
+
+function updateTemplateField(scope, id, field, value) {
+  const tpl = (appState.templates[scope] || []).find(t => t.id === id);
+  if (!tpl) return;
+  tpl[field] = value;
+  saveState(appState);
+  showToast('模板已保存');
+}
+
+function deleteTemplateItem(scope, id) {
+  appState.templates[scope] = (appState.templates[scope] || []).filter(t => t.id !== id);
+  saveState(appState);
+  render();
+}
+
+function openAddTemplateModal(scope) {
+  activeModal = { type: 'add_template', scope };
+  render();
+}
+
+function submitAddTemplate() {
+  if (!activeModal) return;
+  const name = (document.getElementById('tpl_name')?.value || '').trim();
+  if (!name) { showToast('请输入任务名称'); return; }
+  const emoji = (document.getElementById('tpl_emoji')?.value || '⭐').trim();
+  const count = Math.max(1, Number(document.getElementById('tpl_count')?.value) || 1);
+  const unit = (document.getElementById('tpl_unit')?.value || '项').trim();
+  const budget = Math.max(5, Number(document.getElementById('tpl_budget')?.value) || 20);
+  const start = document.getElementById('tpl_start')?.value || '';
+
+  appState.templates[activeModal.scope].push({
+    id: uid('tpl'),
+    key: 'custom_' + name,
+    name,
+    emoji,
+    category: 'habit',
+    targetCount: count,
+    targetUnit: unit,
+    stepIncrements: count > 5 ? [Math.max(1, Math.round(count / 5))] : [1],
+    budgetMinutes: budget,
+    defaultStart: start,
+    allowSubtasks: false,
+    enabled: true,
+    color: SUBJECT_PALETTE.custom.color,
+    bg: SUBJECT_PALETTE.custom.bg
+  });
+  saveState(appState);
+  activeModal = null;
+  showToast('已新增模板任务');
+  render();
+}
+
+function syncTemplateToDate(dateStr) {
+  const existing = appState.days[dateStr];
+  const hasProgress = existing && existing.tasks.some(t => t.elapsedSeconds > 0 || t.status === 'approved');
+  if (hasProgress && !confirm(`确定用最新模板刷新 ${dateStr} 吗？（已记录耗时的任务会尽量保留）`)) return;
+
+  const oldMap = {};
+  if (existing) {
+    existing.tasks.forEach(t => { oldMap[t.key] = t; });
+  }
+  delete appState.days[dateStr];
+  const fresh = ensureDayRecord(appState, dateStr);
+  fresh.tasks.forEach(t => {
+    const old = oldMap[t.key];
+    if (old) {
+      t.elapsedSeconds = old.elapsedSeconds;
+      t.progressCount = old.progressCount;
+      t.status = old.status;
+      t.subtasks = old.subtasks;
+      t.actualStartMin = old.actualStartMin;
+      t.actualEndMin = old.actualEndMin;
+      t.creditedMinutes = old.creditedMinutes;
+    }
+  });
+  saveState(appState);
+  showToast(`已将最新模板同步到 ${dateStr}`);
+  render();
+}
+
+function saveParentSettings() {
+  const name = (document.getElementById('set_child_name')?.value || '宝贝').trim();
+  const lockType = document.getElementById('set_lock_type')?.value || 'pin';
+  const pin = (document.getElementById('set_pin')?.value || '').trim();
+  const wdLim = Math.max(10, Number(document.getElementById('set_limit_wd')?.value) || 40);
+  const wkLim = Math.max(10, Number(document.getElementById('set_limit_wk')?.value) || 120);
+
+  if (lockType === 'pin' && !/^\d{4}$/.test(pin)) {
+    showToast('PIN 密码必须是 4 位数字');
+    return;
+  }
+  appState.settings.childName = name;
+  appState.settings.lockType = lockType;
+  if (/^\d{4}$/.test(pin)) appState.settings.parentPin = pin;
+  appState.settings.dailyFreeLimitWeekday = wdLim;
+  appState.settings.dailyFreeLimitWeekend = wkLim;
+  saveState(appState);
+  showToast('💾 家长设置已保存');
+  render();
+}
+
+function exportBackupJson() {
+  const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `时光小管家备份_${getTodayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📤 已导出 JSON 本地备份文件');
+}
+
+function importBackupJson(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data || !data.templates || !data.days) {
+        showToast('备份文件格式不正确');
+        return;
+      }
+      appState = { ...createDefaultState(), ...data };
+      saveState(appState);
+      showToast('📥 备份数据已成功恢复！');
+      render();
+    } catch (e) {
+      showToast('解析备份文件失败');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function handleLoadDemoData() {
+  loadDemoHistoryData(appState);
+  showToast('✨ 已加载近 6 天示例打卡数据，可查看复盘与时间银行效果！');
+  render();
+}
+
+function handleResetAllData() {
+  if (!confirm('确定清空所有历史记录、时间银行余额和自定义配置，恢复到初始空白状态吗？')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  appState = createDefaultState();
+  saveState(appState);
+  pendingShiftSuggestion = null;
+  showToast('已重置为干净的初始状态');
+  render();
+}
+
+// ============================================================
+// Lightweight 1-Second Live Clock Ticker (No DOM Focus Loss!)
+// ============================================================
+
+setInterval(() => {
+  // 1. Update running study task clocks in-place
+  if (appState.activeTimer) {
+    const { dateStr, taskId } = appState.activeTimer;
+    const day = appState.days[dateStr];
+    const task = day && day.tasks.find(t => t.id === taskId);
+    if (task) {
+      const liveSec = getTaskLiveSeconds(appState, dateStr, task);
+      const clockStr = formatClock(liveSec);
+      document.querySelectorAll(`[data-live-clock="${taskId}"]`).forEach(el => {
+        el.textContent = clockStr;
+      });
+      const budgetSec = (task.budgetMinutes || 20) * 60;
+      const pct = Math.min(100, Math.round((liveSec / Math.max(1, budgetSec)) * 100));
+      const bar = document.querySelector(`[data-live-bar="${taskId}"]`);
+      if (bar) bar.style.width = pct + '%';
+
+      const banner = document.getElementById('active-focus-banner');
+      if (banner) {
+        banner.classList.remove('warn', 'over');
+        if (liveSec > budgetSec) banner.classList.add('over');
+        else if (liveSec > budgetSec * 0.85) banner.classList.add('warn');
+      }
+      const hintEl = document.querySelector(`[data-live-hint="${taskId}"]`);
+      if (hintEl) {
+        const remainSec = budgetSec - liveSec;
+        hintEl.textContent =
+          remainSec >= 0
+            ? `距离目标预算还有 ${formatClock(remainSec)}，专注加油！`
+            : `已超过预算 ${formatClock(-remainSec)}，稳住节奏认真完成就好`;
+      }
+    }
+  }
+
+  // 2. Update running free time countdown
+  if (appState.activeFreeTimer) {
+    const { startedAt, plannedMinutes } = appState.activeFreeTimer;
+    const elapsedSec = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+    const totalSec = plannedMinutes * 60;
+    const remainSec = Math.max(0, totalSec - elapsedSec);
+    const clockEl = document.querySelector('[data-free-clock="1"]');
+    if (clockEl) clockEl.textContent = formatClock(remainSec);
+    const barEl = document.querySelector('[data-free-bar="1"]');
+    if (barEl) barEl.style.width = Math.min(100, Math.round((remainSec / Math.max(1, totalSec)) * 100)) + '%';
+
+    if (remainSec <= 0) {
+      const { usedMinutes } = stopFreeTimeTimer(appState);
+      if (typeof syncWakeLock === 'function') syncWakeLock();
+      if (typeof playGentleChime === 'function') playGentleChime('alarm');
+      showToast(`⏰ 自由时间 ${usedMinutes} 分钟到点啦！回到专注节奏吧～`);
+      render();
+    }
+  }
+}, 1000);
+
+// Initial Boot
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof initPWA === 'function') initPWA();
+  render();
+});
+
+  </script>
+</body>
+</html>
