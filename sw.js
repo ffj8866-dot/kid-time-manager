@@ -1,5 +1,5 @@
 // 时光小管家 Service Worker — 100% 离线优先缓存
-const CACHE_NAME = 'timebuddy-ipad-pwa-v1';
+const CACHE_NAME = 'timebuddy-ipad-pwa-v2';
 const ASSETS = [
   './',
   './index.html',

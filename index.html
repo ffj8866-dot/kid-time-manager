@@ -2568,6 +2568,7 @@ function initPWA() {
 let appState = loadState();
 let currentDateStr = getTodayStr();
 let activeTab = 'today'; // 'today' | 'weekend' | 'bank' | 'analytics' | 'parent'
+let parentSubTab = 'review'; // 'review' | 'templates' | 'settings'
 let isParentMode = false;
 let weekendAnchorStr = getTodayStr();
 let analyticsRange = 7;
@@ -3575,26 +3576,43 @@ function renderParentTab(pendingList) {
     return `
       <div class="card" style="text-align:center;padding:42px 20px;">
         <div style="font-size:44px;margin-bottom:10px;">🔒</div>
-        <div style="font-size:19px;font-weight:800;margin-bottom:6px;">家长验收台与规划设置受密码保护</div>
+        <div style="font-size:19px;font-weight:800;margin-bottom:6px;">家长验收台与规划设置受保护</div>
         <div style="color:var(--text-sub);margin-bottom:18px;">
-          防止小朋友自己点击「验收通过」或修改时间预算（初始 PIN：<code>1234</code>，解锁后可随时修改或切换为算术锁）
+          防止小朋友误点「验收通过」或修改时间预算，请由家长解锁后操作
         </div>
-        <button class="btn btn-primary btn-lg" onclick="toggleParentMode()">🔓 输入家长密码解锁</button>
+        <button class="btn btn-primary btn-lg" onclick="toggleParentMode()">🔓 家长解锁</button>
       </div>
     `;
   }
 
   const tplList = appState.templates[templateEditScope] || [];
   const fixedList = appState.fixedTemplates[fixedEditScope] || [];
+  const todayDay = ensureDayRecord(appState, currentDateStr);
+  const approvedToday = (todayDay.tasks || []).filter(t => t.status === 'approved');
 
   return `
-    <div class="parent-grid">
-      <!-- 1. Pending Review Queue -->
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+      <div class="pill-tabs" style="padding:5px;border-radius:14px;">
+        <button class="pill-tab ${parentSubTab === 'review' ? 'active' : ''}" onclick="setParentSubTab('review')">
+          ✅ 任务验收 ${pendingList.length > 0 ? `(${pendingList.length})` : ''}
+        </button>
+        <button class="pill-tab ${parentSubTab === 'templates' ? 'active' : ''}" onclick="setParentSubTab('templates')">
+          📋 模板与常驻日程
+        </button>
+        <button class="pill-tab ${parentSubTab === 'settings' ? 'active' : ''}" onclick="setParentSubTab('settings')">
+          ⚙️ 规则与备份
+        </button>
+      </div>
+      <button class="btn btn-soft btn-sm" onclick="toggleParentMode()">🔒 验收完毕 · 切回孩子模式</button>
+    </div>
+
+    ${parentSubTab === 'review' ? `
+      <!-- 1. Pure Review Queue (Zero password / settings UI visible to child!) -->
       <section class="card">
         <div class="card-header">
           <div>
             <div class="card-title">✅ 待家长验收任务（${pendingList.length}）</div>
-            <div class="card-sub">检查质量合格点「通过」正式入账自由时间；敷衍了事点「打回」返工继续计时</div>
+            <div class="card-sub">检查质量合格点「通过」正式入账自由时间；需要改进点「打回」返工继续计时</div>
           </div>
         </div>
         ${pendingList.length === 0
@@ -3634,11 +3652,107 @@ function renderParentTab(pendingList) {
         }
       </section>
 
-      <!-- 2. Parent Security, Limits & Local Backup -->
+      ${approvedToday.length > 0 ? `
+        <section class="card" style="margin-top:16px;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">🏅 ${currentDateStr} 已通过验收（${approvedToday.length} 项）</div>
+              <div class="card-sub">核对今日已入账的自由时间明细</div>
+            </div>
+          </div>
+          ${approvedToday.map(task => `
+            <div class="ledger-row" style="margin-bottom:8px;">
+              <div>
+                <strong>${esc(task.emoji)} ${esc(task.name)}</strong>
+                <span style="font-size:12px;color:var(--text-sub);margin-left:8px;">预算 ${task.budgetMinutes}分 · 实耗 ${Math.round((task.elapsedSeconds || 0) / 60)}分</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-weight:800;color:var(--success);">${task.creditedMinutes > 0 ? `+${task.creditedMinutes} 分入账` : '已打卡通过'}</span>
+                <button class="btn btn-soft btn-sm" onclick="openTaskEditModal('${currentDateStr}','${task.id}')">微调</button>
+              </div>
+            </div>
+          `).join('')}
+        </section>
+      ` : ''}
+    ` : ''}
+
+    ${parentSubTab === 'templates' ? `
+      <!-- 2. Weekday vs Weekend Task Templates -->
       <section class="card">
         <div class="card-header">
           <div>
-            <div class="card-title">⚙️ 家长规则、密码锁与本地备份</div>
+            <div class="card-title">📋 工作日 / 周末任务模板管理</div>
+            <div class="card-sub">独立设置平日和周末的目标数量、预算时长与默认排程起点（修改后新日期自动生效，也可一键同步到今天）</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <div class="pill-tabs">
+              <button class="pill-tab ${templateEditScope === 'weekday' ? 'active' : ''}" onclick="setTemplateScope('weekday')">工作日模板</button>
+              <button class="pill-tab ${templateEditScope === 'weekend' ? 'active' : ''}" onclick="setTemplateScope('weekend')">周末模板</button>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openAddTemplateModal('${templateEditScope}')">+ 新增模板任务</button>
+            <button class="btn btn-soft btn-sm" onclick="syncTemplateToDate('${currentDateStr}')">🔄 应用到当前日期</button>
+          </div>
+        </div>
+
+        <div style="font-size:12px;color:var(--text-muted);display:grid;grid-template-columns:36px 1.2fr 1fr 78px 66px 40px;gap:8px;padding-bottom:6px;border-bottom:1.5px solid var(--border);font-weight:700;">
+          <span>图标</span><span>任务名称</span><span class="hide-sm">目标数量</span><span>默认时刻</span><span>预算(分)</span><span>操作</span>
+        </div>
+        ${tplList.map(tpl => `
+          <div class="template-row">
+            <span style="font-size:19px;">${esc(tpl.emoji)}</span>
+            <strong>${esc(tpl.name)}</strong>
+            <div class="hide-sm" style="display:flex;gap:4px;align-items:center;">
+              <input class="input-sm" style="width:60px;" type="number" min="1" value="${tpl.targetCount}" onchange="updateTemplateField('${templateEditScope}','${tpl.id}','targetCount',Number(this.value))" />
+              <span>${esc(tpl.targetUnit)}</span>
+            </div>
+            <input class="input-sm" type="time" value="${tpl.defaultStart || ''}" onchange="updateTemplateField('${templateEditScope}','${tpl.id}','defaultStart',this.value)" />
+            <input class="input-sm" type="number" min="5" max="180" value="${tpl.budgetMinutes}" onchange="updateTemplateField('${templateEditScope}','${tpl.id}','budgetMinutes',Number(this.value))" />
+            <button class="btn btn-soft btn-sm" onclick="deleteTemplateItem('${templateEditScope}','${tpl.id}')" title="删除">✕</button>
+          </div>
+        `).join('')}
+      </section>
+
+      <!-- 3. Recurring Fixed Schedules -->
+      <section class="card" style="margin-top:18px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📌 每周常驻固定日程模板（兴趣班 / 三餐 / 户外玩耍）</div>
+            <div class="card-sub">一次设好，每周自动带入精确时间轴，顺延排程时会自动绕过</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <div class="pill-tabs">
+              <button class="pill-tab ${fixedEditScope === 'weekday' ? 'active' : ''}" onclick="setFixedScope('weekday')">工作日</button>
+              <button class="pill-tab ${fixedEditScope === 'saturday' ? 'active' : ''}" onclick="setFixedScope('saturday')">每周六</button>
+              <button class="pill-tab ${fixedEditScope === 'sunday' ? 'active' : ''}" onclick="setFixedScope('sunday')">每周日</button>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openAddFixedTemplateModal('${fixedEditScope}')">+ 添加常驻日程</button>
+          </div>
+        </div>
+
+        ${fixedList.length === 0
+          ? `<div class="empty-state">暂无常驻日程</div>`
+          : fixedList.map(fx => `
+            <div class="ledger-row" style="margin-bottom:8px;">
+              <div>
+                <strong>${esc(fx.emoji)} ${esc(fx.title)}</strong>
+                <span class="task-target-pill" style="margin-left:6px;">${fx.type === 'play' ? '玩耍休闲' : '固定不可移动'}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="mono-time">${fx.start} - ${fx.end}</span>
+                <button class="btn btn-soft btn-sm" onclick="deleteFixedTemplate('${fixedEditScope}','${fx.id}')">删除</button>
+              </div>
+            </div>
+          `).join('')
+        }
+      </section>
+    ` : ''}
+
+    ${parentSubTab === 'settings' ? `
+      <!-- 4. Parent Limits, Privacy Security & Local Backup (No plaintext password shown!) -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">⚙️ 家长规则与本地数据备份</div>
             <div class="card-sub">全部数据存储在当前设备本地（localStorage + IndexedDB 双保险），支持 JSON 一键备份</div>
           </div>
         </div>
@@ -3661,19 +3775,6 @@ function renderParentTab(pendingList) {
             <input class="input-field" id="set_child_name" value="${esc(appState.settings.childName)}" />
           </div>
           <div class="form-group">
-            <label class="form-label">解锁方式</label>
-            <select class="input-field" id="set_lock_type">
-              <option value="pin" ${appState.settings.lockType === 'pin' ? 'selected' : ''}>4 位 PIN 密码锁</option>
-              <option value="math" ${appState.settings.lockType === 'math' ? 'selected' : ''}>随机两位数乘法算术锁</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-row-2">
-          <div class="form-group">
-            <label class="form-label">家长 PIN 密码（4位数字）</label>
-            <input class="input-field" id="set_pin" maxlength="4" value="${esc(appState.settings.parentPin)}" />
-          </div>
-          <div class="form-group">
             <label class="form-label">自由时间每日上限（平日 / 周末 分钟）</label>
             <div style="display:flex;gap:8px;">
               <input class="input-field" type="number" id="set_limit_wd" value="${appState.settings.dailyFreeLimitWeekday}" />
@@ -3681,6 +3782,17 @@ function renderParentTab(pendingList) {
             </div>
           </div>
         </div>
+
+        <div class="ledger-row" style="margin:10px 0 14px;">
+          <div>
+            <div style="font-weight:700;">🔐 家长安全保护</div>
+            <div style="font-size:12px;color:var(--text-sub);">
+              当前方式：${appState.settings.lockType === 'math' ? '随机两位数乘法算术锁' : '4 位 PIN 密码锁（已隐藏）'}
+            </div>
+          </div>
+          <button class="btn btn-soft btn-sm" onclick="openChangeSecurityModal()">🔑 修改密码 / 切换锁方式</button>
+        </div>
+
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
           <button class="btn btn-primary btn-sm" onclick="saveParentSettings()">💾 保存设置</button>
           <button class="btn btn-soft btn-sm" onclick="exportBackupJson()">📤 导出 JSON 备份</button>
@@ -3692,76 +3804,7 @@ function renderParentTab(pendingList) {
           <button class="btn btn-danger btn-sm" onclick="handleResetAllData()">🗑️ 清空重来</button>
         </div>
       </section>
-    </div>
-
-    <!-- 3. Weekday vs Weekend Task Templates -->
-    <section class="card" style="margin-top:18px;">
-      <div class="card-header">
-        <div>
-          <div class="card-title">📋 工作日 / 周末任务模板管理</div>
-          <div class="card-sub">独立设置平日和周末的目标数量、预算时长与默认排程起点（修改后新日期自动生效，也可一键同步到今天）</div>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <div class="pill-tabs">
-            <button class="pill-tab ${templateEditScope === 'weekday' ? 'active' : ''}" onclick="setTemplateScope('weekday')">工作日模板</button>
-            <button class="pill-tab ${templateEditScope === 'weekend' ? 'active' : ''}" onclick="setTemplateScope('weekend')">周末模板</button>
-          </div>
-          <button class="btn btn-primary btn-sm" onclick="openAddTemplateModal('${templateEditScope}')">+ 新增模板任务</button>
-          <button class="btn btn-soft btn-sm" onclick="syncTemplateToDate('${currentDateStr}')">🔄 应用到当前日期</button>
-        </div>
-      </div>
-
-      <div style="font-size:12px;color:var(--text-muted);display:grid;grid-template-columns:36px 1.2fr 1fr 78px 66px 40px;gap:8px;padding-bottom:6px;border-bottom:1.5px solid var(--border);font-weight:700;">
-        <span>图标</span><span>任务名称</span><span class="hide-sm">目标数量</span><span>默认时刻</span><span>预算(分)</span><span>操作</span>
-      </div>
-      ${tplList.map(tpl => `
-        <div class="template-row">
-          <span style="font-size:19px;">${esc(tpl.emoji)}</span>
-          <strong>${esc(tpl.name)}</strong>
-          <div class="hide-sm" style="display:flex;gap:4px;align-items:center;">
-            <input class="input-sm" style="width:60px;" type="number" min="1" value="${tpl.targetCount}" onchange="updateTemplateField('${templateEditScope}','${tpl.id}','targetCount',Number(this.value))" />
-            <span>${esc(tpl.targetUnit)}</span>
-          </div>
-          <input class="input-sm" type="time" value="${tpl.defaultStart || ''}" onchange="updateTemplateField('${templateEditScope}','${tpl.id}','defaultStart',this.value)" />
-          <input class="input-sm" type="number" min="5" max="180" value="${tpl.budgetMinutes}" onchange="updateTemplateField('${templateEditScope}','${tpl.id}','budgetMinutes',Number(this.value))" />
-          <button class="btn btn-soft btn-sm" onclick="deleteTemplateItem('${templateEditScope}','${tpl.id}')" title="删除">✕</button>
-        </div>
-      `).join('')}
-    </section>
-
-    <!-- 4. Recurring Fixed Schedules (Interest classes / Meals / Outdoor Play) -->
-    <section class="card" style="margin-top:18px;">
-      <div class="card-header">
-        <div>
-          <div class="card-title">📌 每周常驻固定日程模板（兴趣班 / 三餐 / 户外玩耍）</div>
-          <div class="card-sub">一次设好，每周自动带入精确时间轴，顺延排程时会自动绕过</div>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <div class="pill-tabs">
-            <button class="pill-tab ${fixedEditScope === 'weekday' ? 'active' : ''}" onclick="setFixedScope('weekday')">工作日</button>
-            <button class="pill-tab ${fixedEditScope === 'saturday' ? 'active' : ''}" onclick="setFixedScope('saturday')">每周六</button>
-            <button class="pill-tab ${fixedEditScope === 'sunday' ? 'active' : ''}" onclick="setFixedScope('sunday')">每周日</button>
-          </div>
-          <button class="btn btn-primary btn-sm" onclick="openAddFixedTemplateModal('${fixedEditScope}')">+ 添加常驻日程</button>
-        </div>
-      </div>
-
-      ${fixedList.length === 0
-        ? `<div class="empty-state">暂无常驻日程</div>`
-        : fixedList.map(fx => `
-          <div class="ledger-row" style="margin-bottom:8px;">
-            <div>
-              <strong>${esc(fx.emoji)} ${esc(fx.title)}</strong>
-              <span class="task-target-pill" style="margin-left:6px;">${fx.type === 'play' ? '玩耍休闲' : '固定不可移动'}</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:10px;">
-              <span class="mono-time">${fx.start} - ${fx.end}</span>
-              <button class="btn btn-soft btn-sm" onclick="deleteFixedTemplate('${fixedEditScope}','${fx.id}')">删除</button>
-            </div>
-          </div>
-        `).join('')
-      }
-    </section>
+    ` : ''}
   `;
 }
 
@@ -3791,7 +3834,7 @@ function renderModal() {
       content = `
         <div class="modal-title" style="text-align:center;">🔒 输入家长 4 位 PIN 密码</div>
         <p style="font-size:12.5px;color:var(--text-sub);text-align:center;">
-          ${appState.settings.parentPin === '1234' ? '初始默认密码为 1234，解锁后可在设置里修改' : '请输入您设置的 4 位家长密码'}
+          请输入 4 位家长密码以解锁
         </p>
         <div class="pin-dots">
           ${[0, 1, 2, 3].map(i => `<div class="pin-dot ${pinInputBuffer.length > i ? 'filled' : ''}"></div>`).join('')}
@@ -3804,6 +3847,36 @@ function renderModal() {
         </div>
       `;
     }
+  } else if (activeModal.type === 'change_security') {
+    content = `
+      <div class="modal-title">🔑 家长安全锁与改密</div>
+      <p style="font-size:12.5px;color:var(--text-sub);margin-bottom:12px;">密码全程密文输入，不在任何页面明文显示。</p>
+      <div class="form-group">
+        <label class="form-label">解锁方式</label>
+        <select class="input-field" id="sec_lock_type">
+          <option value="pin" ${appState.settings.lockType === 'pin' ? 'selected' : ''}>4 位 PIN 密码锁</option>
+          <option value="math" ${appState.settings.lockType === 'math' ? 'selected' : ''}>随机两位数乘法算术锁</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">当前 4 位 PIN 密码（仅修改密码时需填写）</label>
+        <input class="input-field" type="password" inputmode="numeric" maxlength="4" autocomplete="off" id="sec_old_pin" placeholder="不修改密码可留空" />
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">新 4 位 PIN 密码</label>
+          <input class="input-field" type="password" inputmode="numeric" maxlength="4" autocomplete="off" id="sec_new_pin" placeholder="4位数字" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">确认新密码</label>
+          <input class="input-field" type="password" inputmode="numeric" maxlength="4" autocomplete="off" id="sec_confirm_pin" placeholder="再次输入" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-soft" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="submitChangeSecurity()">保存安全设置</button>
+      </div>
+    `;
   } else if (activeModal.type === 'reject_rework') {
     const presets = ['字迹需要写工整再检查一遍', '还有错题没订正完哦', '阅读/背诵需要出声认真读', '漏了一部分内容，再补完整'];
     content = `
@@ -4032,6 +4105,14 @@ function closeModal() {
 
 function switchTab(tab) {
   activeTab = tab;
+  if (tab === 'parent') {
+    parentSubTab = 'review';
+  }
+  render();
+}
+
+function setParentSubTab(sub) {
+  parentSubTab = sub;
   render();
 }
 
@@ -4054,11 +4135,13 @@ function jumpToDate(dateStr) {
 function toggleParentMode() {
   if (isParentMode) {
     isParentMode = false;
+    parentSubTab = 'review';
     showToast('已切换回孩子专注模式');
     render();
   } else {
     requireParentMode(() => {
       isParentMode = true;
+      parentSubTab = 'review';
       showToast('已进入家长模式');
       render();
     });
@@ -4600,22 +4683,50 @@ function syncTemplateToDate(dateStr) {
 
 function saveParentSettings() {
   const name = (document.getElementById('set_child_name')?.value || '宝贝').trim();
-  const lockType = document.getElementById('set_lock_type')?.value || 'pin';
-  const pin = (document.getElementById('set_pin')?.value || '').trim();
   const wdLim = Math.max(10, Number(document.getElementById('set_limit_wd')?.value) || 40);
   const wkLim = Math.max(10, Number(document.getElementById('set_limit_wk')?.value) || 120);
 
-  if (lockType === 'pin' && !/^\d{4}$/.test(pin)) {
-    showToast('PIN 密码必须是 4 位数字');
-    return;
-  }
   appState.settings.childName = name;
-  appState.settings.lockType = lockType;
-  if (/^\d{4}$/.test(pin)) appState.settings.parentPin = pin;
   appState.settings.dailyFreeLimitWeekday = wdLim;
   appState.settings.dailyFreeLimitWeekend = wkLim;
   saveState(appState);
   showToast('💾 家长设置已保存');
+  render();
+}
+
+function openChangeSecurityModal() {
+  requireParentMode(() => {
+    activeModal = { type: 'change_security' };
+    render();
+  });
+}
+
+function submitChangeSecurity() {
+  const lockType = document.getElementById('sec_lock_type')?.value || 'pin';
+  const oldPin = (document.getElementById('sec_old_pin')?.value || '').trim();
+  const newPin = (document.getElementById('sec_new_pin')?.value || '').trim();
+  const confirmPin = (document.getElementById('sec_confirm_pin')?.value || '').trim();
+
+  if (oldPin || newPin || confirmPin) {
+    if (oldPin !== appState.settings.parentPin) {
+      showToast('当前密码输入不正确');
+      return;
+    }
+    if (!/^\d{4}$/.test(newPin)) {
+      showToast('新 PIN 密码必须是 4 位数字');
+      return;
+    }
+    if (newPin !== confirmPin) {
+      showToast('两次输入的新密码不一致');
+      return;
+    }
+    appState.settings.parentPin = newPin;
+  }
+
+  appState.settings.lockType = lockType;
+  saveState(appState);
+  activeModal = null;
+  showToast('🔐 家长安全设置已更新');
   render();
 }
 
